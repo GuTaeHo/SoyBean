@@ -32,7 +32,7 @@ SoyBean은 Apple 플랫폼 앱에서 반복적으로 사용하는 확장, 로깅
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/GuTaeHo/SoyBean.git", from: "2.1.0")
+    .package(url: "https://github.com/GuTaeHo/SoyBean.git", from: "2.1.1")
 ],
 targets: [
     .target(
@@ -44,7 +44,7 @@ targets: [
 ]
 ```
 
-예시는 현재 저장소의 최신 태그인 `2.1.0`를 기준으로 합니다.
+예시는 현재 저장소의 최신 태그인 `2.1.1`를 기준으로 합니다.
 
 ## 제공 제품
 
@@ -92,6 +92,23 @@ let constraints = title.snp.makeConstraints {
 ```
 
 네 가장자리를 함께 맞출 때는 `$0.edges.equalToSuperview(inset: 16)` 또는 `$0.edges.equalTo(view.safeAreaLayoutGuide, inset: 16)`을 사용합니다. 개별 제약은 반환된 `NSLayoutConstraint`의 `constant`로 조정하고, 그룹은 `NSLayoutConstraint.deactivate(constraints)`로 해제할 수 있습니다.
+
+최대·최소 크기에는 `lessThanOrEqualTo`·`greaterThanOrEqualTo`를 사용합니다. 두 크기 사이의 비율은 `multiplier:`, 우선순위는 `priority(_:)`로 지정합니다.
+
+```swift
+title.snp.makeConstraints {
+    $0.width.lessThanOrEqualTo(view.widthAnchor, multiplier: 0.8).priority(.defaultHigh)
+}
+```
+
+`updateConstraints`는 같은 제약의 상수를 갱신합니다. 일치하지 않는 제약을 포함하면 빈 배열을 반환하고 기존 상수를 보존합니다. `remakeConstraints`는 해당 뷰의 `snp`로 설치한 제약을 교체합니다. `prepareConstraints`로 준비한 비활성 제약은 호출자가 직접 활성화·해제합니다.
+
+`with`는 값을 복사해 수정한 결과를 반환하고, `do`는 인스턴스를 전달해 작업을 실행합니다.
+
+```swift
+let wideFrame = frame.with { $0.size.width = 240 }
+title.do { $0.text = "곡 선택" }
+```
 
 ### 로깅과 기본 확장
 
