@@ -71,6 +71,28 @@ import SoyBeanUtil
 
 ## 빠른 사용법
 
+### 객체 설정과 Auto Layout
+
+`SoyBeanCore`의 `.then`은 `NSObject` 하위 클래스나 `Then`을 채택한 Swift 클래스의 인스턴스를 설정하고 그대로 반환합니다. `SoyBeanUI`의 `snp.makeConstraints`는 iOS와 macOS에서 위치·중심·크기 제약을 한 번에 활성화합니다.
+
+```swift
+import SoyBean
+import UIKit
+
+let title = UILabel().then {
+    $0.text = "곡 선택"
+    $0.textAlignment = .center
+}
+view.addSubview(title)
+let constraints = title.snp.makeConstraints {
+    $0.top.equalTo(view.safeAreaLayoutGuide.topAnchor, offset: 16)
+    $0.centerX.equalToSuperview()
+    $0.height.equalTo(44)
+}
+```
+
+네 가장자리를 함께 맞출 때는 `$0.edges.equalToSuperview(inset: 16)` 또는 `$0.edges.equalTo(view.safeAreaLayoutGuide, inset: 16)`을 사용합니다. 개별 제약은 반환된 `NSLayoutConstraint`의 `constant`로 조정하고, 그룹은 `NSLayoutConstraint.deactivate(constraints)`로 해제할 수 있습니다.
+
 ### 로깅과 기본 확장
 
 ```swift
