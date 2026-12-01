@@ -24,6 +24,25 @@ final class LayoutConfigurationTests: XCTestCase {
         }
     }
 
+    func testWithCopiesValuesAndDoPropagatesErrors() {
+        let original = CGRect(x: 2, y: 3, width: 4, height: 5)
+        let changed = original.with { $0.size.width = 20 }
+        XCTAssertEqual(original.width, 4)
+        XCTAssertEqual(changed.width, 20)
+
+        let items = [1, 2]
+        XCTAssertEqual(items.with { $0.append(3) }, [1, 2, 3])
+        var calls = 0
+        items.do {
+            calls += 1
+            XCTAssertEqual($0, items)
+        }
+        XCTAssertEqual(calls, 1)
+        struct Failure: Error {}
+        XCTAssertThrowsError(try items.do { _ in throw Failure() })
+        XCTAssertThrowsError(try items.with { _ in throw Failure() })
+    }
+
     #if os(iOS) || os(macOS)
     @MainActor
     func testEdgesPinToGuideWithInwardInsets() {
@@ -78,6 +97,46 @@ final class LayoutConfigurationTests: XCTestCase {
         XCTAssertTrue(child.constraints.contains { $0 === height && $0.constant == 48 })
         NSLayoutConstraint.deactivate(constraints)
         XCTAssertTrue(constraints.allSatisfy { !$0.isActive })
+    }
+
+    @MainActor
+    func testUpdateKeepsIdentityAndRemakePreservesForeignConstraints() throws {
+        let parent = TestView()
+        let child = TestView()
+        parent.addSubview(child)
+        let foreign = child.widthAnchor.constraint(lessThanOrEqualToConstant: 300)
+        foreign.isActive = true
+
+        let initial = child.snp.updateConstraints {
+            $0.width.lessThanOrEqualTo(parent.widthAnchor, multiplier: 0.5, offset: -8).priority(750)
+            $0.height.greaterThanOrEqualTo(44)
+            $0.top.greaterThanOrEqualToSuperview(offset: 12)
+        }
+        let width = try XCTUnwrap(initial.first)
+        XCTAssertEqual(width.multiplier, 0.5)
+        XCTAssertEqual(width.relation, .lessThanOrEqual)
+        XCTAssertEqual(width.constant, -8)
+        XCTAssertEqual(width.priority.rawValue, 750)
+        let updated = child.snp.updateConstraints {
+            $0.width.lessThanOrEqualTo(parent.widthAnchor, multiplier: 0.5, offset: -16).priority(750)
+        }
+        XCTAssertTrue(updated.first === width)
+        XCTAssertEqual(width.constant, -16)
+        let unmatched = child.snp.updateConstraints {
+            $0.width.lessThanOrEqualTo(parent.widthAnchor, multiplier: 0.5, offset: 10).priority(750)
+            $0.height.equalTo(10)
+        }
+        XCTAssertTrue(unmatched.isEmpty)
+        XCTAssertEqual(width.constant, -16)
+        let replacement = child.snp.remakeConstraints {
+            $0.height.equalTo(parent.widthAnchor, multiplier: 0.25)
+        }
+        XCTAssertTrue(initial.allSatisfy { !$0.isActive })
+        XCTAssertTrue(try XCTUnwrap(replacement.first).isActive)
+        XCTAssertTrue(foreign.isActive)
+        child.snp.removeConstraints()
+        XCTAssertTrue(replacement.allSatisfy { !$0.isActive })
+        XCTAssertTrue(foreign.isActive)
     }
     #endif
 }
