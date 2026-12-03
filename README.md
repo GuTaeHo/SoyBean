@@ -248,6 +248,8 @@ Toast는 iOS의 `UIView`·`UIViewController`·SwiftUI `View`와 macOS의 `NSView
 
 iOS에서는 `UIWindow`에 모션을 지정할 수 있습니다. `.dropFromTop`은 물방울처럼 내려오고 등장 동작을 역재생해 위로 퇴장합니다. `.foldAtCenter`는 화면 중앙에서 펼쳐지고 같은 중심으로 접힙니다. 동작 줄이기를 켜면 페이드로 표시합니다.
 
+ProMotion iPhone에서 토스트 모션을 60Hz보다 높은 주사율로 표시하려면 앱의 `Info.plist`에서 `CADisableMinimumFrameDurationOnPhone`을 Boolean `YES`로 설정합니다. 실제 주사율은 기기 상태에 따라 iOS가 결정합니다.
+
 ```swift
 let toast = window.sbShowToast(message: "저장되었습니다.", motion: .dropFromTop, theme: .light)
 ```
