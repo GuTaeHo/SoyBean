@@ -24,9 +24,9 @@ public extension Array {
 }
 
 public extension Array where Element: Hashable {
-    /// 중복값을 제거한 뒤 배열 반환
+    /// 각 값이 처음 등장한 순서를 유지하며 중복을 제거한 배열을 반환합니다.
     func removeDuplicates() -> [Element] {
-        let set = Set(self)
-        return Array(set)
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
     }
 }
