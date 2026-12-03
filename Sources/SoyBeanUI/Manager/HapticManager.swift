@@ -1,11 +1,3 @@
-//
-//  HapticManager.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/5/25.
-//
-
-
 #if os(iOS)
 import UIKit
 

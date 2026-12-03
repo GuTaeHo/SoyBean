@@ -1,10 +1,3 @@
-//
-//  Character+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/13/26.
-//
-
 import Foundation
 
 public extension Character {

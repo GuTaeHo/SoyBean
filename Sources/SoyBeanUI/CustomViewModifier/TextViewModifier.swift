@@ -1,10 +1,3 @@
-//
-//  TextViewModifier.swift
-//  SoyBean
-//
-//  Created by 구태호 on 5/12/25.
-//
-
 import SwiftUI
 
 

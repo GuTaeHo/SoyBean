@@ -1,12 +1,3 @@
-//
-//  NSFont+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 6/16/25.
-//
-
-
-
 #if os(macOS)
 import AppKit
 

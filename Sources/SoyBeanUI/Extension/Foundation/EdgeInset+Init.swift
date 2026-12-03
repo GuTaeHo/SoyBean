@@ -1,10 +1,3 @@
-//
-//  EdgeInset+Init.swift
-//  SoyBean
-//
-//  Created by 구태호 on 2/12/25.
-//
-
 import SwiftUI
 
 public extension EdgeInsets {

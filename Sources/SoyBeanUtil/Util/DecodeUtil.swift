@@ -1,10 +1,3 @@
-//
-//  DecodeUtil.swift
-//  SoyBean
-//
-//  Created by 구태호 on 2/12/25.
-//
-
 import Foundation
 
 public class DecodeUtil {

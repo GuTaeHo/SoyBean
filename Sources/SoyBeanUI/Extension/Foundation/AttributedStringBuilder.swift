@@ -1,10 +1,3 @@
-//
-//  AttributedStringBuilder.swift
-//  SoyBean
-//
-//  Created by 구태호 on 9/2/24.
-//
-
 #if os(iOS) || os(macOS)
 #if os(iOS)
 import UIKit

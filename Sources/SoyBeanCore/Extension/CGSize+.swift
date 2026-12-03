@@ -1,10 +1,3 @@
-//
-//  CGSize+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/15/25.
-//
-
 import Foundation
 
 

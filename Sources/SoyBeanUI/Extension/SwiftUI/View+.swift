@@ -1,10 +1,3 @@
-//
-//  View+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 2/30/25.
-//
-
 import SwiftUI
 import SoyBeanCore
 

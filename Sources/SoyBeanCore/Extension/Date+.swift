@@ -1,10 +1,3 @@
-//
-//  Date+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 6/5/25.
-//
-
 import Foundation
 
 

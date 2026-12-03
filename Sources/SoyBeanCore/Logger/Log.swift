@@ -1,10 +1,3 @@
-//
-//  Logger.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/11/25.
-//
-
 import OSLog
 
 

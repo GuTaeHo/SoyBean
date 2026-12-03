@@ -1,10 +1,3 @@
-//
-//  String+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/6/25.
-//
-
 import Foundation
 import CryptoKit
 

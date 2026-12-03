@@ -1,10 +1,3 @@
-//
-//  NSObject+String.swift
-//  Soybean
-//
-//  Created by 구태호 on 12/26/24.
-//
-
 import Foundation
 
 

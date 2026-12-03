@@ -1,10 +1,3 @@
-//
-//  UITextField+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/12/26.
-//
-
 #if os(iOS)
 import UIKit
 

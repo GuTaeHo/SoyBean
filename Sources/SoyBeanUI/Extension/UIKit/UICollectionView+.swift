@@ -1,10 +1,3 @@
-//
-//  UICollectionView+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 2023/05/22.
-//
-
 #if os(iOS)
 import UIKit
 import SoyBeanCore

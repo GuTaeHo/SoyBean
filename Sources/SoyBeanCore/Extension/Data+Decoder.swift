@@ -1,10 +1,3 @@
-//
-//  Data+Decoder.swift
-//  SoyBean
-//
-//  Created by 구태호 on 5/23/25.
-//
-
 import Foundation
 
 

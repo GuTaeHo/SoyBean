@@ -1,10 +1,3 @@
-//
-//  Font+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 2/15/25.
-//
-
 import SwiftUI
 
 public enum FontType: String, CaseIterable {

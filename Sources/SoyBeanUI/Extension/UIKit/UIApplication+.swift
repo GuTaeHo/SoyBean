@@ -1,10 +1,3 @@
-//
-//  UIApplication+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 11/10/24.
-//
-
 #if os(iOS)
 import UIKit
 

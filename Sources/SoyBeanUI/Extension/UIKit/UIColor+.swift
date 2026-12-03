@@ -1,10 +1,3 @@
-//
-//  UIColor+.swift
-//  SoyBean
-//
-//  Created by 구태호 on 3/13/26.
-//
-
 #if os(iOS)
 import SwiftUI
 import UIKit
