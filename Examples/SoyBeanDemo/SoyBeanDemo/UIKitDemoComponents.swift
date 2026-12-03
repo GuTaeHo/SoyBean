@@ -129,6 +129,11 @@ class UIKitDemoScrollViewController: UIViewController, CancellableBag {
         padding: NSDirectionalEdgeInsets(all: UIKitDemo.screenInset)
     )
 
+    /// 화면 너비와 최대 콘텐츠 너비 중 작은 값을 `viewWillLayoutSubviews()`에서 반영한다.
+    private lazy var contentWidthConstraint = contentStack.widthAnchor.constraint(
+        equalToConstant: UIKitDemo.maxContentWidth
+    )
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -149,9 +154,18 @@ class UIKitDemoScrollViewController: UIViewController, CancellableBag {
             $0.top.equalTo(scrollView.contentLayoutGuide.topAnchor)
             $0.bottom.equalTo(scrollView.contentLayoutGuide.bottomAnchor)
             $0.centerX.equalTo(scrollView.contentLayoutGuide.centerXAnchor)
-            $0.width.lessThanOrEqualTo(UIKitDemo.maxContentWidth)
-            $0.width.lessThanOrEqualTo(scrollView.frameLayoutGuide.widthAnchor, multiplier: 1)
-            $0.width.equalTo(scrollView.frameLayoutGuide.widthAnchor, multiplier: 1).priority(999)
         }
+        contentWidthConstraint.isActive = true
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+
+        // 우선순위 999의 화면 너비 제약으로 최솟값을 구하면 넓은 화면에서 그 제약이 항상 위반되어
+        // 하위 스택의 너비가 모호해지고 섹션이 화면 밖으로 넓어지므로 너비를 직접 계산한다.
+        let width = min(UIKitDemo.maxContentWidth, view.bounds.width)
+        guard width > 0, contentWidthConstraint.constant != width else { return }
+
+        contentWidthConstraint.constant = width
     }
 }
