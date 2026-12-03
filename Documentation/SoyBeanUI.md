@@ -156,14 +156,16 @@ label.textColor = SoyBeanColor.secondaryText.nsColor
 | `ToastTheme.light` | 밝은 시스템 블러와 어두운 글자를 사용합니다. | iOS, macOS |
 | `ToastTheme.dark` | 어두운 시스템 블러와 밝은 글자를 사용합니다. | iOS, macOS |
 | `ToastTheme.system` | 다크 모드에서는 라이트 테마, 라이트 모드에서는 다크 테마를 적용합니다. 기본값입니다. | iOS, macOS |
-| `ToastType.positive` | 긍정 피드백을 표현합니다. iOS에서는 성공 햅틱이 발생합니다. | iOS, macOS |
-| `ToastType.negative` | 흔들림 오류 피드백을 표현합니다. iOS에서는 오류 햅틱도 발생합니다. | iOS, macOS |
-| `ToastView.init(message:font:theme:)` | 플랫폼 네이티브 Toast 뷰를 직접 생성합니다. | iOS, macOS |
+| `ToastType.normal` | 기본 유형입니다. 선택한 테마를 적용하며 별도 햅틱이나 흔들림이 없습니다. | iOS, macOS |
+| `ToastType.positive` | 파스텔 민트 배경과 검정 글자·닫기 아이콘을 표시합니다. iOS에서는 성공 햅틱이 발생합니다. | iOS, macOS |
+| `ToastType.negative` | 파스텔 로즈 배경과 검정 글자·닫기 아이콘을 표시합니다. iOS 상단 낙하·중앙 펼침 모션에서도 등장 직후 좌우로 흔들립니다. iOS에서는 오류 햅틱도 발생합니다. | iOS, macOS |
+| `ToastView.init(message:font:theme:)` | 일반 토스트 뷰를 직접 생성합니다. | iOS, macOS |
+| `ToastView.init(message:type:font:theme:)` | 지정한 유형의 토스트 뷰를 생성합니다. 테마는 일반 유형에 적용합니다. | iOS, macOS |
 | `sbShowToast(message:duration:isShowTop:type:font:theme:)` | 중앙 또는 상단 Toast를 표시합니다. | iOS, macOS |
 | `UIWindow.sbShowToast(message:motion:duration:type:font:theme:)` | 지정한 창에 Toast를 표시하고 해당 `ToastView`를 반환합니다. | iOS |
 | `ToastMotion.dropFromTop` | 안전 영역 상단에 낙하해 안착하고, 등장 동작을 역재생해 퇴장합니다. | iOS |
 | `ToastMotion.foldAtCenter` | 화면 중앙에서 펼쳐지고 본문을 먼저 흐리며 같은 중심으로 접힙니다. | iOS |
-| `ToastView.textColor` | 글자와 닫기 버튼의 색상을 지정합니다. `nil`은 선택한 테마의 글자색을 적용합니다. | iOS |
+| `ToastView.textColor` | 일반 토스트의 글자와 닫기 버튼 색상을 지정합니다. `nil`은 선택한 테마의 글자색을 적용합니다. | iOS |
 
 `sbShowToast`는 다음 타입에서 제공됩니다.
 
