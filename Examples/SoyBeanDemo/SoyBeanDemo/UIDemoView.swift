@@ -4,25 +4,45 @@ import SwiftUI
 /// `SoyBeanUI`의 iOS 공개 기능을 화면별로 탐색한다.
 /// - Important: 하위 화면으로 이동하므로 `NavigationView` 안에 배치한다.
 struct UIDemoView: View {
+    // 앱 실행 중 한 번만 등록한다. 같은 폰트를 다시 등록하면 실패로 집계된다.
+    private static let registeredFontNames = Font.registerFonts()
+
+    @State private var registeredFontCount = 0
+
     var body: some View {
-        List {
-            Section {
-                NavigationLink("토스트 플레이그라운드") {
+        CommonDemoPage {
+            CommonDemoCard {
+                CommonDemoLink("토스트 플레이그라운드", symbol: "text.bubble") {
                     ToastPlaygroundView()
                 }
-            } header: {
-                Text("토스트")
-            } footer: {
-                Text("SwiftUI `View`·`UIView`·`UIViewController`·`UIWindow` 진입점과 모든 옵션을 조합한다.")
             }
 
-            Section("SwiftUI") {
-                NavigationLink("공용 색상표") {
+            CommonDemoCard("SwiftUI") {
+                CommonDemoLink("공용 색상표", symbol: "paintpalette") {
                     PaletteDemoView()
                 }
+                CommonDemoLink("색상·폰트·텍스트", symbol: "textformat") {
+                    SwiftUIStyleDemoView()
+                }
+                CommonDemoLink("흔들림·로딩·햅틱", symbol: "waveform") {
+                    SwiftUIModifierDemoView()
+                }
+                CommonDemoLink("폼 검증·키보드 대응", symbol: "keyboard") {
+                    ValidationFormDemoView()
+                }
+                CommonDemoLink("공유 시트·캘린더 내보내기", symbol: "square.and.arrow.up") {
+                    SystemSheetDemoView()
+                }
+            }
+
+            CommonDemoCard("번들 폰트") {
+                LabeledValueRow(title: "등록한 폰트", value: "\(registeredFontCount) / \(FontType.allCases.count)")
             }
         }
         .navigationTitle("SoyBeanUI")
+        .onAppear {
+            registeredFontCount = Self.registeredFontNames.count
+        }
     }
 }
 
@@ -39,5 +59,17 @@ struct LabeledValueRow: View {
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.trailing)
         }
+    }
+}
+
+// MARK: - 미리보기
+
+/// Xcode 미리보기에서는 앱 진입점을 거치지 않으므로 번들 폰트를 직접 등록한다.
+struct UIDemoView_Previews: PreviewProvider {
+    static var previews: some View {
+        NavigationView {
+            UIDemoView()
+        }
+        .loadCustomFontsForXcodePreviews()
     }
 }

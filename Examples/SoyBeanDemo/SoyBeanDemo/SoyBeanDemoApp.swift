@@ -11,19 +11,28 @@ struct SoyBeanDemoApp: App {
     }
 }
 
-/// 토스트와 현재 앱의 설치 경로를 표시한다.
+/// 모듈별 테스트 화면과 현재 앱 정보를 표시한다.
 private struct DemoView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var installationSource = "조회 중…"
 
     var body: some View {
         NavigationView {
-            List {
-                Section("기능 테스트") {
-                    NavigationLink("화면 구성과 피드백") { UIDemoView() }
+            CommonDemoPage {
+                CommonDemoCard("기능 테스트") {
+                    CommonDemoLink("화면 구성과 피드백", symbol: "square.on.square", detail: "SwiftUI · UIKit · 토스트") { UIDemoView() }
                 }
 
-                Section("앱 설치 경로") {
-                    Text(installationSource)
+                CommonDemoCard {
+                    DisclosureGroup("앱 정보") {
+                        VStack(spacing: 8) {
+                            LabeledValueRow(title: "설치 경로", value: installationSource)
+                            LabeledValueRow(title: "번들 ID", value: Bundle.main.appBundleID)
+                            LabeledValueRow(title: "앱 이름", value: Bundle.main.appName.toOptionalIfEmpty ?? "미설정")
+                            LabeledValueRow(title: "버전", value: "\(Bundle.main.appVersion) (\(Bundle.main.appBuildNumber))")
+                        }
+                        .padding(.top, 8)
+                    }
                 }
             }
             .navigationTitle("SoyBean 데모")
@@ -41,5 +50,8 @@ private struct DemoView: View {
             }
         }
         .navigationViewStyle(.stack)
+        .tint(Color(uiColor: .label))
+        // 다크 모드의 흰색 손잡이가 켜진 트랙과 구분되도록 중간 회색을 사용한다.
+        .toggleStyle(SwitchToggleStyle(tint: colorScheme == .dark ? Color(white: 0.48) : .black))
     }
 }

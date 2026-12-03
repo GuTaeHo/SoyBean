@@ -11,6 +11,9 @@
 		82BDC44818E56FFD39A02DDA /* SoyBeanDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */; };
 		CA97419BBD044DC298CACD21 /* CommonDemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */; };
 		894B444C35B14470AB332E83 /* CommonDemoTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */; };
+		E8663973921E3BA2148DF1D0 /* ValidationFormDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C61A036B03A0280AC9751E9 /* ValidationFormDemoView.swift */; };
+		C5B30BC500C7F5F76FE45EF4 /* SystemSheetDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A413EDC5AD18F619855D51D /* SystemSheetDemoView.swift */; };
+		95223D6C2F7A798C16F54030 /* SwiftUIModifierDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */; };
 		498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */; };
 		09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */; };
 		54B57E3812711D0D4F879E53 /* SwiftUIStyleDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */; };
@@ -20,6 +23,9 @@
 		C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SoyBeanDemoApp.swift; sourceTree = "<group>"; };
 		EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommonDemoPage.swift; sourceTree = "<group>"; };
 		1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommonDemoTextField.swift; sourceTree = "<group>"; };
+		9C61A036B03A0280AC9751E9 /* ValidationFormDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ValidationFormDemoView.swift; sourceTree = "<group>"; };
+		6A413EDC5AD18F619855D51D /* SystemSheetDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SystemSheetDemoView.swift; sourceTree = "<group>"; };
+		19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftUIModifierDemoView.swift; sourceTree = "<group>"; };
 		5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIDemoView.swift; sourceTree = "<group>"; };
 		224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToastPlaygroundView.swift; sourceTree = "<group>"; };
 		4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftUIStyleDemoView.swift; sourceTree = "<group>"; };
@@ -44,6 +50,9 @@
 				C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */,
 				EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */,
 				1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */,
+				9C61A036B03A0280AC9751E9 /* ValidationFormDemoView.swift */,
+				6A413EDC5AD18F619855D51D /* SystemSheetDemoView.swift */,
+				19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */,
 				5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */,
 				224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */,
 				4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */,
@@ -138,6 +147,9 @@
 				82BDC44818E56FFD39A02DDA /* SoyBeanDemoApp.swift in Sources */,
 				CA97419BBD044DC298CACD21 /* CommonDemoPage.swift in Sources */,
 				894B444C35B14470AB332E83 /* CommonDemoTextField.swift in Sources */,
+				E8663973921E3BA2148DF1D0 /* ValidationFormDemoView.swift in Sources */,
+				C5B30BC500C7F5F76FE45EF4 /* SystemSheetDemoView.swift in Sources */,
+				95223D6C2F7A798C16F54030 /* SwiftUIModifierDemoView.swift in Sources */,
 				498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */,
 				09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */,
 				54B57E3812711D0D4F879E53 /* SwiftUIStyleDemoView.swift in Sources */,
@@ -273,6 +285,7 @@
 				DEVELOPMENT_TEAM = 3MDWMG7Z69;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "데모에서 작성한 일정을 캘린더에 추가할 때 사용합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -302,6 +315,7 @@
 				DEVELOPMENT_TEAM = 3MDWMG7Z69;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "데모에서 작성한 일정을 캘린더에 추가할 때 사용합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
