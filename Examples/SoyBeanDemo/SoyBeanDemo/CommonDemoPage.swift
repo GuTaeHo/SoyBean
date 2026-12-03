@@ -4,6 +4,8 @@ import SwiftUI
 /// 섹션 배경과 입력란에 적용하는 기본 모서리 반경이다.
 enum DemoMetrics {
     static let cornerRadius: CGFloat = 24
+    /// `contentMaxWidth()`의 기본값과 같은 iPad 콘텐츠 최대 너비다.
+    static let contentMaxWidth: CGFloat = 744
 }
 
 /// 데모 목록과 상세 카드의 여백, 배경과 iPad 콘텐츠 너비를 통일한다.
@@ -209,6 +211,8 @@ private struct DemoGlassButtonStyle: ButtonStyle {
 struct CommonDemoActionBar: View {
     let title: String
     var dismissKeyboard: (() -> Void)? = nil
+    /// 버튼이 본문 카드의 오른쪽 끝에 맞도록 본문과 같은 최대 너비를 전달한다.
+    var maxWidth = DemoMetrics.contentMaxWidth
     let action: () -> Void
 
     var body: some View {
@@ -219,7 +223,7 @@ struct CommonDemoActionBar: View {
             button(title, action: action)
         }
         .padding(.horizontal, 16)
-        .contentMaxWidth()
+        .contentMaxWidth(maxWidth)
     }
 
     private func button(_ title: String, action: @escaping () -> Void) -> some View {

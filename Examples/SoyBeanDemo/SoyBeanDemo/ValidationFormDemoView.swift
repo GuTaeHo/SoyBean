@@ -50,6 +50,7 @@ struct ValidationFormDemoView: View {
                 CommonDemoActionBar(
                     title: "제출",
                     dismissKeyboard: focusedField == nil ? nil : { focusedField = nil },
+                    maxWidth: maxWidth,
                     action: submit
                 )
             }
