@@ -32,7 +32,7 @@ SoyBean은 Apple 플랫폼 앱에서 반복적으로 사용하는 확장, 로깅
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/GuTaeHo/SoyBean.git", from: "2.1.2")
+    .package(url: "https://github.com/GuTaeHo/SoyBean.git", from: "2.2.0")
 ],
 targets: [
     .target(
@@ -44,7 +44,7 @@ targets: [
 ]
 ```
 
-예시는 현재 저장소의 최신 태그인 `2.1.2`를 기준으로 합니다.
+예시는 현재 저장소의 최신 태그인 `2.2.0`를 기준으로 합니다.
 
 ## 제공 제품
 
@@ -118,10 +118,17 @@ import SoyBeanCore
 Log.info("화면 진입")
 
 let value = ["딸기", "우유"][safe: 1]
+let uniqueValues = ["B", "A", "B"].removeDuplicates() // ["B", "A"]
 let digest = "SoyBean".toSHA256
 ```
 
 로그는 `DEBUG` 빌드에서 OSLog로 출력됩니다.
+
+### iOS 앱 설치 경로
+
+iOS·iPadOS 17.4부터 비동기 코드에서 `try await Bundle.main.appInstallEnvironment`로 설치 경로를 조회합니다. TestFlight는 `.testFlight`, App Store는 `.appStore`, 그 밖의 경로는 `.other`입니다. 시스템 조회에 실패하면 오류가 전달됩니다.
+
+iOS 15부터 지원하는 앱은 호출부를 `if #available(iOS 17.4, *)`로 감싸고, 이전 버전이거나 조회가 실패하면 설치 경로를 확인할 수 없는 상태로 처리합니다.
 
 ### 버전 비교와 Codable 저장
 
@@ -151,6 +158,24 @@ let isEmail = RegExpUtil.evaluate(
     compareWith: "user@example.com"
 )
 ```
+
+사업자등록번호와 국내 전화번호는 표시할 형식을 지정합니다.
+
+```swift
+FormatUtil.formatKoreanNumber("1234567890", as: .businessRegistration) // 123-45-67890
+FormatUtil.formatKoreanNumber("0212345678", as: .phone) // 02-1234-5678
+```
+
+### UIKit 스크롤·목록과 텍스트 입력 (iOS)
+
+```swift
+scrollView.scroll(to: .top)
+scrollView.scroll(to: .bottom, animated: false)
+scrollView.scroll(to: .view(addressField))
+let subscription = addressField.textPublisher.sink { text in print(text ?? "") }
+```
+
+세로 스크롤은 가로 위치를 유지하고 안전 영역과 인셋을 반영합니다. `textPublisher`는 구독 시 현재 텍스트를 전달하고 이후 `.editingChanged` 이벤트마다 값을 전달합니다. 코드로 텍스트를 대입한 뒤에도 구독자에게 알리려면 `sendActions(for: .editingChanged)`를 호출합니다. 스택 뷰 안의 짧은 목록에는 `CommonContentSizedTableView`와 `CommonContentSizedCollectionView`를 사용하면 콘텐츠와 상하 인셋에 맞춰 고유 높이가 갱신됩니다.
 
 ### Keychain
 
