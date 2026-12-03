@@ -46,6 +46,70 @@ Form {
 .contentMaxWidth()
 ```
 
+## 공용 색상표
+
+`SoyBeanColor`는 iOS·macOS·watchOS에서 사용하는 불투명 sRGB 색상표입니다. 라이트와 다크 값이 같은 항목은 두 모드에서 같은 색을 유지합니다.
+
+| 이름 | 라이트 | 다크 | 사용 규칙 |
+| --- | --- | --- | --- |
+| `primaryAction` | `#8B5B34` | `#C49364` | 확인·저장처럼 화면의 주된 실행 버튼 배경에 사용합니다. |
+| `primaryActionPastel` | `#E4D2BF` | `#E4D2BF` | `primaryAction`와 짝을 이루며 주요 작업을 안내하는 카드의 배경에 사용합니다. |
+| `onPrimaryAction` | `#FFFCF6` | `#1F1C18` | 주요 버튼 위의 제목과 아이콘에 사용합니다. |
+| `selectedControl` | `#F37B32` | `#F37B32` | 선택된 탭의 표시선이나 켜진 스위치에 사용합니다. |
+| `selectedControlPastel` | `#F5CBAE` | `#F5CBAE` | `selectedControl`와 짝을 이루며 선택된 칩이나 목록 행의 배경에 사용합니다. |
+| `link` | `#006CE2` | `#609CFF` | 다른 화면이나 상세 정보로 이동하는 링크에 사용합니다. |
+| `linkPastel` | `#BCD6F5` | `#BCD6F5` | `link`와 짝을 이루며 상세 화면으로 이동하는 링크 카드의 배경에 사용합니다. |
+| `highlightBackground` | `#01CAFF` | `#01CAFF` | 쿠폰이나 혜택 배지 배경에 사용합니다. |
+| `highlightPastel` | `#BCE9F3` | `#BCE9F3` | `highlightBackground`와 짝을 이루며 쿠폰과 혜택 안내 영역의 배경에 사용합니다. |
+| `premiumAccent` | `#9B84EE` | `#9B84EE` | 구독 상품이나 유료 기능을 구분하는 배지에 사용합니다. |
+| `premiumPastel` | `#D9CFF1` | `#D9CFF1` | `premiumAccent`와 짝을 이루며 구독 혜택 카드와 유료 기능 안내의 배경에 사용합니다. |
+| `warningBackground` | `#FAA61A` | `#FAA61A` | 진행하기 전에 확인이 필요한 상태의 배경에 사용합니다. |
+| `warningPastel` | `#F5DFB5` | `#F5DFB5` | `warningBackground`와 짝을 이루며 주의 문구가 포함된 안내 영역의 배경에 사용합니다. |
+| `onHighlight` | `#212121` | `#212121` | 주황·시안·보라·노랑 강조 배경과 파스텔 배경의 글자와 아이콘에 사용합니다. |
+| `positiveAccent` | `#1E865C` | `#1E865C` | 저장·처리 완료를 알리는 체크 아이콘과 상태 표시에 사용합니다. |
+| `positiveBackground` | `#9EC6B1` | `#9EC6B1` | 저장·처리 완료 토스트의 배경에 검정 글자와 함께 사용합니다. |
+| `negativeAccent` | `#CE4252` | `#CE4252` | 입력 오류 아이콘과 실패 상태의 테두리에 사용합니다. |
+| `negativeBackground` | `#E2ADB0` | `#E2ADB0` | 실패·오류 토스트의 배경에 검정 글자와 함께 사용합니다. |
+| `primaryText` | `#212121` | `#E0E0E0` | 제목과 본문처럼 먼저 읽어야 하는 내용에 사용합니다. |
+| `secondaryText` | `#666666` | `#B0B0B0` | 날짜·단위·보충 설명에 사용합니다. |
+| `pageBackground` | `#F9F9F9` | `#121212` | 목록이나 카드 뒤의 화면 전체 배경에 사용합니다. |
+| `surface` | `#FFFFFF` | `#2F3136` | 화면 배경 위에 놓이는 카드와 시트에 사용합니다. |
+| `border` | `#E6E6E6` | `#404044` | 카드 외곽과 입력 영역의 테두리에 사용합니다. |
+
+파스텔 배경 위의 글자와 아이콘에는 라이트·다크 모드 모두 짙은 `onHighlight`를 사용합니다. 주요 실행 버튼에는 `primaryAction`과 `onPrimaryAction`을 짝지어 사용합니다. 선택 상태는 `selectedControl`과 체크 표시로 표현하고, 처리 결과는 `positiveBackground` 또는 `negativeBackground`와 결과 문구로 표현합니다. 작은 본문과 보충 설명에는 각각 `primaryText`와 `secondaryText`를 사용합니다.
+
+| 참고 앱 | 색상 선정에 반영한 사례 |
+| --- | --- |
+| 모디라 | 테마의 갈색 강조와 종이색 전경, 구독 카드의 밝은 갈색, 다크 카드 경계선 |
+| 블라섬 | 선택 탭의 주황색, 구독 버튼의 보라색, 노란색 견본, 강조 표면의 짙은 회색 |
+| 찌익 | 토글과 체크박스의 주황색, 기본·보조 본문과 화면 배경의 명암 쌍 |
+| 대구로 배달 | 브랜드 시안, 블루 800, 배경·테두리·본문으로 구분한 회색 단계 |
+
+SwiftUI에서는 뷰의 `@Environment(\.colorScheme)`을 전달합니다. UIKit과 AppKit의 `uiColor`·`nsColor`는 표시 중인 뷰의 외관을 따릅니다.
+
+```swift
+import SoyBeanUI
+import SwiftUI
+
+struct StatusLabel: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Text("저장 완료")
+            .foregroundStyle(SoyBeanColor.primaryText.color(for: scheme))
+    }
+}
+```
+
+```swift
+// UIKit
+button.backgroundColor = SoyBeanColor.primaryAction.uiColor
+button.setTitleColor(SoyBeanColor.onPrimaryAction.uiColor, for: .normal)
+
+// AppKit
+label.textColor = SoyBeanColor.secondaryText.nsColor
+```
+
 ## 폰트
 
 포함된 폰트는 앱 진입 시 `Font.registerFonts()`로 등록합니다.

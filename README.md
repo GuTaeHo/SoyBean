@@ -77,6 +77,14 @@ import SoyBeanUtil
 
 ## 빠른 사용법
 
+### 공용 색상표
+
+`SoyBeanColor`에서 주요 버튼(`primaryAction`), 선택 상태(`selectedControl`), 링크(`link`), 완료·오류 강조(`positiveAccent`·`negativeAccent`), 토스트 배경(`positiveBackground`·`negativeBackground`), 본문(`primaryText`) 등 역할에 맞는 색을 선택합니다. SwiftUI에서는 `SoyBeanColor.link.color(for: colorScheme)`, UIKit에서는 `SoyBeanColor.link.uiColor`, AppKit에서는 `SoyBeanColor.link.nsColor`로 사용합니다.
+
+주요 버튼·선택·링크·혜택·구독·주의에는 대응하는 파스텔 배경색이 있습니다. 예를 들어 선택 표시선에는 `selectedControl`, 선택된 칩 배경에는 `selectedControlPastel`을 사용합니다.
+
+전체 색상값과 사용 규칙은 [SoyBeanUI 공용 색상표](Documentation/SoyBeanUI.md#공용-색상표)에 있습니다.
+
 ### 객체 설정과 Auto Layout
 
 `SoyBeanCore`의 `.then`은 `NSObject` 하위 클래스나 `Then`을 채택한 Swift 클래스의 인스턴스를 설정하고 그대로 반환합니다. `SoyBeanUI`의 `snp.makeConstraints`는 iOS와 macOS에서 위치·중심·크기 제약을 한 번에 활성화합니다.
