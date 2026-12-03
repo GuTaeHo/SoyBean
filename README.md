@@ -71,7 +71,9 @@ import SoyBeanUtil
 
 ## iOS 데모 실행
 
-[SoyBeanDemo 프로젝트](Examples/SoyBeanDemo/SoyBeanDemo.xcodeproj)를 Xcode로 열고 `SoyBeanDemo` 스킴과 iPhone 시뮬레이터를 선택한 뒤 ⌘R을 누릅니다. 데모에서 토스트와 설치 경로 조회를 확인할 수 있습니다. 저장소 루트의 패키지를 로컬로 참조하므로 SoyBean 변경 사항은 다음 빌드에 반영됩니다.
+[SoyBeanDemo 프로젝트](Examples/SoyBeanDemo/SoyBeanDemo.xcodeproj)를 Xcode로 열고 `SoyBeanDemo` 스킴과 iPhone 시뮬레이터를 선택한 뒤 ⌘R을 누릅니다. 데모에서 토스트 플레이그라운드, 공용 색상표와 설치 경로 조회를 확인할 수 있습니다. 저장소 루트의 패키지를 로컬로 참조하므로 SoyBean 변경 사항은 다음 빌드에 반영됩니다.
+
+**화면 구성과 피드백 → 토스트 플레이그라운드**에서 토스트 유형과 테마를 선택합니다. **모션 사용**을 켜면 상단 낙하와 중앙 펼침을 선택할 수 있습니다.
 
 루트의 `Package.swift`를 별도 Xcode 창에 열어 둔 상태에서 `Missing package product 'SoyBean'`이 발생하면 패키지 창을 닫고 데모 프로젝트를 다시 엽니다. 패키지 소스도 데모 창의 Package Dependencies에서 열어 수정할 수 있습니다.
 
@@ -83,7 +85,7 @@ import SoyBeanUtil
 
 주요 버튼·선택·링크·혜택·구독·주의에는 대응하는 파스텔 배경색이 있습니다. 예를 들어 선택 표시선에는 `selectedControl`, 선택된 칩 배경에는 `selectedControlPastel`을 사용합니다.
 
-전체 색상값과 사용 규칙은 [SoyBeanUI 공용 색상표](Documentation/SoyBeanUI.md#공용-색상표)에 있습니다.
+데모 앱의 **화면 구성과 피드백 → 공용 색상표**에서 라이트·다크 견본을 비교할 수 있습니다. 전체 색상값과 사용 규칙은 [SoyBeanUI 공용 색상표](Documentation/SoyBeanUI.md#공용-색상표)에 있습니다.
 
 ### 객체 설정과 Auto Layout
 
