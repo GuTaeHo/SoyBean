@@ -67,9 +67,9 @@ Form {
 | `warningPastel` | `#F5DFB5` | `#F5DFB5` | `warningBackground`와 짝을 이루며 주의 문구가 포함된 안내 영역의 배경에 사용합니다. |
 | `onHighlight` | `#212121` | `#212121` | 주황·시안·보라·노랑 강조 배경과 파스텔 배경의 글자와 아이콘에 사용합니다. |
 | `positiveAccent` | `#1E865C` | `#1E865C` | 저장·처리 완료를 알리는 체크 아이콘과 상태 표시에 사용합니다. |
-| `positiveBackground` | `#9EC6B1` | `#9EC6B1` | 저장·처리 완료 토스트의 배경에 검정 글자와 함께 사용합니다. |
+| `positiveBackground` | `#B1D1C1` | `#B1D1C1` | 저장·처리 완료 토스트의 배경에 검정 글자와 함께 사용합니다. |
 | `negativeAccent` | `#CE4252` | `#CE4252` | 입력 오류 아이콘과 실패 상태의 테두리에 사용합니다. |
-| `negativeBackground` | `#E2ADB0` | `#E2ADB0` | 실패·오류 토스트의 배경에 검정 글자와 함께 사용합니다. |
+| `negativeBackground` | `#E8BDC0` | `#E8BDC0` | 실패·오류 토스트의 배경에 검정 글자와 함께 사용합니다. |
 | `primaryText` | `#212121` | `#E0E0E0` | 제목과 본문처럼 먼저 읽어야 하는 내용에 사용합니다. |
 | `secondaryText` | `#666666` | `#B0B0B0` | 날짜·단위·보충 설명에 사용합니다. |
 | `pageBackground` | `#F9F9F9` | `#121212` | 목록이나 카드 뒤의 화면 전체 배경에 사용합니다. |
