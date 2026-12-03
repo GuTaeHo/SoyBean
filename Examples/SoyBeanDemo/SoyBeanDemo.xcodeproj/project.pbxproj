@@ -24,6 +24,7 @@
 		498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */; };
 		09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */; };
 		54B57E3812711D0D4F879E53 /* SwiftUIStyleDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */; };
+		A3A0E02869281038E846F8B4 /* ConversionDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD343BB63AC96B68822322D /* ConversionDemoView.swift */; };
 		9A47DEEA1E06342660655669 /* NibDemoCollectionCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8001EF44C158BD70959DC7BF /* NibDemoCollectionCell.xib */; };
 		C64A49D8D02B115FA1CA6D6A /* NibDemoCollectionHeaderView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4D8D1555738CA184B94AC1E1 /* NibDemoCollectionHeaderView.xib */; };
 		84E3BEF6BD34C2933BD44EA3 /* NibDemoTableCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 78D78ABD03B8F06D6B8E3CAC /* NibDemoTableCell.xib */; };
@@ -47,6 +48,7 @@
 		5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIDemoView.swift; sourceTree = "<group>"; };
 		224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToastPlaygroundView.swift; sourceTree = "<group>"; };
 		4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftUIStyleDemoView.swift; sourceTree = "<group>"; };
+		BAD343BB63AC96B68822322D /* ConversionDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConversionDemoView.swift; sourceTree = "<group>"; };
 		D9294F16316A77CC095BBC4C /* SoyBeanDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoyBeanDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8001EF44C158BD70959DC7BF /* NibDemoCollectionCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = "NibDemoCollectionCell.xib"; sourceTree = "<group>"; };
 		4D8D1555738CA184B94AC1E1 /* NibDemoCollectionHeaderView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = "NibDemoCollectionHeaderView.xib"; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 				5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */,
 				224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */,
 				4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */,
+				BAD343BB63AC96B68822322D /* ConversionDemoView.swift */,
 			);
 			path = SoyBeanDemo;
 			sourceTree = "<group>";
@@ -197,6 +200,7 @@
 				498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */,
 				09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */,
 				54B57E3812711D0D4F879E53 /* SwiftUIStyleDemoView.swift in Sources */,
+				A3A0E02869281038E846F8B4 /* ConversionDemoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
