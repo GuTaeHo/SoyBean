@@ -32,7 +32,10 @@ final class ToastOptionsTests: XCTestCase {
     }
 
     #if os(iOS) || os(macOS)
-    private let feedbackColors: [(ToastType, [Int])] = [(.positive, [0x9E, 0xC6, 0xB1]), (.negative, [0xE2, 0xAD, 0xB0])]
+    private let feedbackColors: [(ToastType, [Int])] = [
+        (.positive, [0xB1, 0xD1, 0xC1]),
+        (.negative, [0xE8, 0xBD, 0xC0])
+    ]
 
     private func assertBackground(_ background: CGColor?, equals rgb: [Int]) throws {
         let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
