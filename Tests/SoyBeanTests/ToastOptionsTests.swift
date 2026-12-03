@@ -1,6 +1,11 @@
 import Foundation
 import XCTest
 @testable import SoyBeanUI
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 final class ToastOptionsTests: XCTestCase {
     func testToastDurationResolvesSeconds() {
@@ -25,4 +30,85 @@ final class ToastOptionsTests: XCTestCase {
             XCTAssertFalse(ToastTheme.dark.usesLightAppearance(systemIsDark: systemIsDark))
         }
     }
+
+    #if os(iOS) || os(macOS)
+    private let feedbackColors: [(ToastType, [Int])] = [(.positive, [0x9E, 0xC6, 0xB1]), (.negative, [0xE2, 0xAD, 0xB0])]
+
+    private func assertBackground(_ background: CGColor?, equals rgb: [Int]) throws {
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        let color = try XCTUnwrap(background?.converted(to: space, intent: .defaultIntent, options: nil))
+        let components = try XCTUnwrap(color.components)
+        XCTAssertEqual(components.map { Int(($0 * 255).rounded()) }, rgb + [255])
+    }
+    #endif
+
+    #if os(iOS)
+    @MainActor
+    func testNegativeToastShakesAfterEachEntranceMotion() async throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled)
+        let window = ToastTestKeyWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        for motion in [ToastMotion.dropFromTop, .foldAtCenter] {
+            let toast = window.sbShowToast(message: "오류", motion: motion, duration: .infinity, type: .negative)
+            defer { toast.removeFromSuperview() }
+
+            let deadline = CACurrentMediaTime() + 2
+            while toast.layer.animation(forKey: "shake") == nil && CACurrentMediaTime() < deadline {
+                try await Task.sleep(nanoseconds: 10_000_000)
+            }
+
+            let shake = toast.layer.animation(forKey: "shake") as? CAKeyframeAnimation
+            XCTAssertEqual(shake?.keyPath, "transform.translation.x", "\(motion)")
+        }
+    }
+
+    @MainActor
+    func testWindowToastDefaultsToNormalAndFeedbackColorsOverrideTheme() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let normal = window.sbShowToast(message: "일반", motion: .foldAtCenter, theme: .light)
+        let surface = try XCTUnwrap(normal.subviews.compactMap { $0 as? UIVisualEffectView }.first)
+        XCTAssertNotNil(surface.effect)
+        XCTAssertEqual(surface.contentView.subviews.compactMap { $0 as? UILabel }.first?.textColor, .black)
+
+        for (type, rgb) in feedbackColors {
+            for theme in [ToastTheme.light, .dark, .system] {
+                let toast = window.sbShowToast(
+                    message: "피드백", motion: .foldAtCenter, duration: .infinity, type: type, theme: theme
+                )
+                toast.textColor = .purple
+                try assertBackground(toast.backgroundColor?.cgColor, equals: rgb)
+                let surface = try XCTUnwrap(toast.subviews.compactMap { $0 as? UIVisualEffectView }.first)
+                XCTAssertNil(surface.effect)
+                XCTAssertEqual(surface.contentView.subviews.compactMap { $0 as? UILabel }.first?.textColor, .black)
+                XCTAssertEqual(surface.contentView.subviews.compactMap { $0 as? UIButton }.first?.tintColor, .black)
+                toast.removeFromSuperview()
+            }
+        }
+    }
+    #elseif os(macOS)
+    @MainActor
+    func testMacToastDefaultsToBlurAndFeedbackColorsOverrideTheme() throws {
+        let normal = ToastView(message: "일반", theme: .light)
+        let surface = try XCTUnwrap(normal.subviews.compactMap { $0 as? NSVisualEffectView }.first)
+        XCTAssertFalse(surface.isHidden)
+        XCTAssertEqual(surface.subviews.compactMap { $0 as? NSTextField }.first?.textColor, .black)
+
+        for (type, rgb) in feedbackColors {
+            for theme in [ToastTheme.light, .dark, .system] {
+                let toast = ToastView(message: "피드백", type: type, theme: theme)
+                try assertBackground(toast.layer?.backgroundColor, equals: rgb)
+                XCTAssertEqual(toast.subviews.compactMap { $0 as? NSTextField }.first?.textColor, .black)
+            }
+        }
+    }
+    #endif
 }
+
+#if os(iOS)
+/// 테스트 호스트의 활성 창을 교체하지 않고 모션 토스트의 키 윈도우 조건을 충족합니다.
+private final class ToastTestKeyWindow: UIWindow {
+    override var isKeyWindow: Bool { true }
+}
+#endif

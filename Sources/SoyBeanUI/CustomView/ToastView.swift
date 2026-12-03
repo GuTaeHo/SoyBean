@@ -43,7 +43,10 @@ public enum ToastTheme {
 
 // MARK: - Toast Type
 
+/// 토스트의 배경색과 표시할 때의 피드백을 결정합니다.
 public enum ToastType {
+    /// 선택한 테마로 표시하고 별도 피드백을 발생시키지 않습니다.
+    case normal
     /// 성공/완료 등 긍정적인 피드백 → .success 햅틱
     case positive
     /// 오류/경고 등 부정적인 피드백 → .error 햅틱 + 좌우 흔들림
@@ -51,6 +54,18 @@ public enum ToastType {
 }
 
 #if os(iOS) || os(macOS)
+import SwiftUI
+
+private extension ToastType {
+    var background: SoyBeanColor? {
+        switch self {
+        case .normal: return nil
+        case .positive: return .positiveBackground
+        case .negative: return .negativeBackground
+        }
+    }
+}
+
 private enum ToastLayout {
     static let cornerRadius: CGFloat = 26
     static let minimumHeight: CGFloat = 52
@@ -77,13 +92,14 @@ public final class ToastView: UIView {
         .systemFont(ofSize: 14, weight: .medium)
     }
 
+    private let type: ToastType
     private let theme: ToastTheme
     private var dismissAction: (() -> Void)?
     private var labelTrailingConstraint: NSLayoutConstraint?
     private var closeButton: UIButton?
     fileprivate var topPresenter: TopToastPresenter?
 
-    /// 본문과 닫기 버튼의 색상을 지정합니다. `nil`이면 테마의 글자색을 사용합니다.
+    /// 일반 토스트의 본문과 닫기 버튼 색상을 지정합니다. `nil`이면 테마의 글자색을 사용합니다.
     public var textColor: UIColor? {
         didSet { applyTextColor() }
     }
@@ -118,18 +134,29 @@ public final class ToastView: UIView {
     }
 
     /// 지정된 폰트와 테마로 토스트 뷰를 생성합니다.
-    public init(
+    public convenience init(
         message: String,
         font: UIFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
+        self.init(message: message, type: .normal, font: font, theme: theme)
+    }
+
+    /// 지정된 유형으로 토스트를 생성합니다. 테마는 일반 유형에 적용합니다.
+    public init(
+        message: String,
+        type: ToastType,
+        font: UIFont = ToastView.defaultFont,
+        theme: ToastTheme = .system
+    ) {
+        self.type = type
         self.theme = theme
         super.init(frame: .zero)
         label.text = message
         label.font = font
         setup()
         applyTheme()
-        if #available(iOS 17.0, *), theme == .system {
+        if #available(iOS 17.0, *), type == .normal, theme == .system {
             registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ToastView, _) in
                 view.applyTheme()
             }
@@ -188,20 +215,30 @@ public final class ToastView: UIView {
     @available(iOS, introduced: 8.0, deprecated: 17.0)
     public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        if theme == .system, traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle {
+        if type == .normal, theme == .system, traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle {
             applyTheme()
         }
     }
 
     private func applyTheme() {
-        let usesLightAppearance = theme.usesLightAppearance(systemIsDark: traitCollection.userInterfaceStyle == .dark)
-        blurView.effect = UIBlurEffect(style: usesLightAppearance ? .systemMaterialLight : .systemMaterialDark)
+        if let color = type.background {
+            backgroundColor = color.uiColor
+        } else {
+            let usesLightAppearance = theme.usesLightAppearance(systemIsDark: traitCollection.userInterfaceStyle == .dark)
+            blurView.effect = UIBlurEffect(style: usesLightAppearance ? .systemMaterialLight : .systemMaterialDark)
+        }
+
         applyTextColor()
     }
 
     private func applyTextColor() {
-        let usesLightAppearance = theme.usesLightAppearance(systemIsDark: traitCollection.userInterfaceStyle == .dark)
-        label.textColor = textColor ?? (usesLightAppearance ? .black : .white)
+        if type == .normal {
+            let usesLightAppearance = theme.usesLightAppearance(systemIsDark: traitCollection.userInterfaceStyle == .dark)
+            label.textColor = textColor ?? (usesLightAppearance ? .black : .white)
+        } else {
+            label.textColor = .black
+        }
+
         closeButton?.tintColor = label.textColor
     }
 
@@ -240,9 +277,19 @@ public final class ToastView: UIView {
 
     // MARK: - Shake Animation
 
-    /// 토스트를 좌우로 흔드는 애니메이션 (흔들림 시작 시점에 error 햅틱 발생)
-    func shake() {
-        HapticManager.shared.start(.notification(.error))
+    fileprivate func playFeedback() {
+        switch type {
+        case .normal:
+            return
+        case .positive:
+            HapticManager.shared.start(.notification(.success))
+        case .negative:
+            HapticManager.shared.start(.notification(.error))
+            shake()
+        }
+    }
+
+    private func shake() {
         let animation = CAKeyframeAnimation(keyPath: "transform.translation.x")
         animation.timingFunction = CAMediaTimingFunction(name: .linear)
         animation.duration = 0.45
@@ -306,7 +353,7 @@ private func presentToast(
         .flatMap({ $0.windows })
         .first(where: { $0.isKeyWindow }) else { return }
 
-    let toast = ToastView(message: message, font: font, theme: theme)
+    let toast = ToastView(message: message, type: type, font: font, theme: theme)
     var widthConstraints = [
         toast.widthAnchor.constraint(
             lessThanOrEqualTo: window.safeAreaLayoutGuide.widthAnchor,
@@ -319,7 +366,7 @@ private func presentToast(
 
     if isShowTop {
         // 상단: 위에서 내려오는 애니메이션 + 터치 홀드 + 스와이프 해제
-        let presenter = TopToastPresenter(toast: toast, duration: duration.seconds, type: type)
+        let presenter = TopToastPresenter(toast: toast, duration: duration.seconds)
         toast.topPresenter = presenter
         presenter.present(in: window, widthConstraints: widthConstraints)
     } else {
@@ -355,11 +402,7 @@ private func presentToast(
             toast.alpha = 1
         } completion: { finished in
             guard finished, toast.superview != nil else { return }
-            if type == .negative {
-                toast.shake()
-            } else {
-                HapticManager.shared.start(.notification(.success))
-            }
+            toast.playFeedback()
             if let seconds = duration.seconds {
                 fadeOut(toast, delay: seconds)
             }
@@ -380,9 +423,9 @@ public extension UIWindow {
     @discardableResult
     func sbShowToast(
         message: String, motion: ToastMotion, duration: ToastDuration = .short,
-        type: ToastType = .positive, font: UIFont = ToastView.defaultFont, theme: ToastTheme = .system
+        type: ToastType = .normal, font: UIFont = ToastView.defaultFont, theme: ToastTheme = .system
     ) -> ToastView {
-        let toast = ToastView(message: message, font: font, theme: theme)
+        let toast = ToastView(message: message, type: type, font: font, theme: theme)
         let moves = !UIAccessibility.isReduceMotionEnabled && (motion == .foldAtCenter || isKeyWindow)
         let safeArea = safeAreaLayoutGuide
         let inset: CGFloat = moves ? ToastLayout.windowHorizontalInset : 24
@@ -392,7 +435,7 @@ public extension UIWindow {
         }
 
         if motion == .dropFromTop && moves {
-            let presenter = TopToastPresenter(toast: toast, duration: duration.seconds, type: type, drops: true)
+            let presenter = TopToastPresenter(toast: toast, duration: duration.seconds, drops: true)
             toast.topPresenter = presenter
             presenter.present(in: self, widthConstraints: widthConstraints)
             return toast
@@ -416,13 +459,13 @@ public extension UIWindow {
         toast.alpha = moves ? 1 : 0
         addSubview(toast)
         NSLayoutConstraint.activate([toast.centerXAnchor.constraint(equalTo: safeArea.centerXAnchor), verticalPosition] + widthConstraints)
-        presentToastMotion(toast, motion: moves ? motion : nil, duration: duration.seconds, type: type)
+        presentToastMotion(toast, motion: moves ? motion : nil, duration: duration.seconds)
         return toast
     }
 }
 
 @MainActor
-private func presentToastMotion(_ toast: ToastView, motion: ToastMotion?, duration: TimeInterval?, type: ToastType) {
+private func presentToastMotion(_ toast: ToastView, motion: ToastMotion?, duration: TimeInterval?) {
     var hasArrived = false
     var dismissAfterArrival = false
     let dismiss = { [weak toast] in
@@ -444,7 +487,7 @@ private func presentToastMotion(_ toast: ToastView, motion: ToastMotion?, durati
         guard let toast, toast.superview != nil else { return }
         hasArrived = true
         if motion != nil && toast.window?.isKeyWindow == true {
-            HapticManager.shared.start(.notification(type == .positive ? .success : .error))
+            toast.playFeedback()
         }
         if dismissAfterArrival {
             dismiss()
@@ -468,7 +511,6 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
 
     private weak var toast: ToastView?
     private let duration: TimeInterval?
-    private let type: ToastType
     private let drops: Bool
     private var topConstraint: NSLayoutConstraint?
     private var isDismissing = false
@@ -487,10 +529,9 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
     /// 타이머가 만료됐지만 터치 중이어서 대기 중인지
     private var pendingDismiss = false
 
-    init(toast: ToastView, duration: TimeInterval?, type: ToastType, drops: Bool = false) {
+    init(toast: ToastView, duration: TimeInterval?, drops: Bool = false) {
         self.toast = toast
         self.duration = duration
-        self.type = type
         self.drops = drops
     }
 
@@ -524,7 +565,7 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
                 guard let self, let toast = self.toast, toast.superview != nil else { return }
                 self.hasArrived = true
                 if toast.window?.isKeyWindow == true {
-                    HapticManager.shared.start(.notification(self.type == .positive ? .success : .error))
+                    toast.playFeedback()
                 }
                 if self.pendingDismiss { self.dismiss() } else { self.scheduleDismiss() }
             }
@@ -548,11 +589,7 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
             window.layoutIfNeeded()
         } completion: { [weak self] _ in
             guard let self, !self.isDismissing, let toast = self.toast, toast.window != nil else { return }
-            if self.type == .negative {
-                toast.shake()
-            } else {
-                HapticManager.shared.start(.notification(.success))
-            }
+            toast.playFeedback()
             self.scheduleDismiss()
         }
     }
@@ -691,7 +728,7 @@ extension UIView {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive
+        type: ToastType = .normal
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: ToastView.defaultFont)
     }
@@ -701,13 +738,13 @@ extension UIView {
     ///   - message: 표시할 메시지
     ///   - duration: 표시 시간 (.short = 3초, .long = 6초), 기본값: .short
     ///   - isShowTop: true면 상단 표시, false면 화면 세로 중앙 표시, 기본값: false
-    ///   - type: 토스트 유형 (.positive = 성공 햅틱, .negative = 에러 햅틱 + 흔들림), 기본값: .positive
+    ///   - type: 토스트 유형. 기본값은 일반 알림인 `.normal`입니다.
     ///   - font: 메시지에 사용할 폰트. 기본값은 14pt Medium 시스템 폰트입니다.
     public func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: UIFont = ToastView.defaultFont
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: font, theme: .system)
@@ -715,12 +752,12 @@ extension UIView {
 
     /// 지정된 테마로 현재 윈도우에 토스트를 표시합니다.
     /// - Parameters:
-    ///   - theme: 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
+    ///   - theme: 일반 토스트의 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
     public func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: UIFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
@@ -737,7 +774,7 @@ extension UIViewController {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive
+        type: ToastType = .normal
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: ToastView.defaultFont)
     }
@@ -747,13 +784,13 @@ extension UIViewController {
     ///   - message: 표시할 메시지
     ///   - duration: 표시 시간 (.short = 3초, .long = 6초), 기본값: .short
     ///   - isShowTop: true면 상단 표시, false면 화면 세로 중앙 표시, 기본값: false
-    ///   - type: 토스트 유형 (.positive = 성공 햅틱, .negative = 에러 햅틱 + 흔들림), 기본값: .positive
+    ///   - type: 토스트 유형. 기본값은 일반 알림인 `.normal`입니다.
     ///   - font: 메시지에 사용할 폰트. 기본값은 14pt Medium 시스템 폰트입니다.
     public func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: UIFont = ToastView.defaultFont
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: font, theme: .system)
@@ -761,12 +798,12 @@ extension UIViewController {
 
     /// 지정된 테마로 현재 윈도우에 토스트를 표시합니다.
     /// - Parameters:
-    ///   - theme: 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
+    ///   - theme: 일반 토스트의 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
     public func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: UIFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
@@ -776,8 +813,6 @@ extension UIViewController {
 
 // MARK: - SwiftUI View Extension
 
-import SwiftUI
-
 extension View {
 
     /// 현재 윈도우에 기본 폰트로 토스트를 표시합니다.
@@ -785,7 +820,7 @@ extension View {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive
+        type: ToastType = .normal
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: ToastView.defaultFont)
     }
@@ -795,13 +830,13 @@ extension View {
     ///   - message: 표시할 메시지
     ///   - duration: 표시 시간 (.short = 3초, .long = 6초), 기본값: .short
     ///   - isShowTop: true면 상단 표시, false면 화면 세로 중앙 표시, 기본값: false
-    ///   - type: 토스트 유형 (.positive = 성공 햅틱, .negative = 에러 햅틱 + 흔들림), 기본값: .positive
+    ///   - type: 토스트 유형. 기본값은 일반 알림인 `.normal`입니다.
     ///   - font: 메시지에 사용할 폰트. 기본값은 14pt Medium 시스템 폰트입니다.
     public func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: UIFont = ToastView.defaultFont
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: font, theme: .system)
@@ -809,12 +844,12 @@ extension View {
 
     /// 지정된 테마로 현재 윈도우에 토스트를 표시합니다.
     /// - Parameters:
-    ///   - theme: 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
+    ///   - theme: 일반 토스트의 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
     public func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: UIFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
@@ -823,7 +858,6 @@ extension View {
 }
 #elseif os(macOS)
 import AppKit
-import SwiftUI
 
 private final class ToastCloseButton: NSButton {
     override var alignmentRectInsets: NSEdgeInsets {
@@ -840,6 +874,7 @@ public final class ToastView: NSView {
         .systemFont(ofSize: 14, weight: .medium)
     }
 
+    fileprivate let type: ToastType
     private let theme: ToastTheme
     private var dismissAction: (() -> Void)?
     private var labelTrailingConstraint: NSLayoutConstraint?
@@ -856,6 +891,8 @@ public final class ToastView: NSView {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
+
+    private var textSurface: NSView { type == .normal ? blurView : self }
 
     private let blurView: NSVisualEffectView = {
         let view = NSVisualEffectView()
@@ -877,11 +914,22 @@ public final class ToastView: NSView {
     }
 
     /// 지정된 폰트와 테마로 토스트 뷰를 생성합니다.
-    public init(
+    public convenience init(
         message: String,
         font: NSFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
+        self.init(message: message, type: .normal, font: font, theme: theme)
+    }
+
+    /// 지정된 유형으로 토스트를 생성합니다. 테마는 일반 유형에 적용합니다.
+    public init(
+        message: String,
+        type: ToastType,
+        font: NSFont = ToastView.defaultFont,
+        theme: ToastTheme = .system
+    ) {
+        self.type = type
         self.theme = theme
         super.init(frame: .zero)
         label.stringValue = message
@@ -902,9 +950,8 @@ public final class ToastView: NSView {
         translatesAutoresizingMaskIntoConstraints = false
 
         addSubview(blurView)
-        blurView.addSubview(label)
+        textSurface.addSubview(label)
 
-        let textSurface = blurView
         let labelTrailingConstraint = label.trailingAnchor.constraint(
             equalTo: textSurface.trailingAnchor,
             constant: -ToastLayout.textHorizontalInset
@@ -940,12 +987,19 @@ public final class ToastView: NSView {
 
     public override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        if theme == .system {
+        if type == .normal, theme == .system {
             applyTheme()
         }
     }
 
     private func applyTheme() {
+        if let color = type.background {
+            blurView.isHidden = true
+            layer?.backgroundColor = color.nsColor.cgColor
+            label.textColor = .black
+            return
+        }
+
         let systemIsDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let usesLightAppearance = theme.usesLightAppearance(systemIsDark: systemIsDark)
         blurView.appearance = NSAppearance(named: usesLightAppearance ? .aqua : .darkAqua)
@@ -968,7 +1022,6 @@ public final class ToastView: NSView {
         button.action = #selector(dismissManually)
         closeButton = button
         button.translatesAutoresizingMaskIntoConstraints = false
-        let textSurface = blurView
         textSurface.addSubview(button)
 
         let font = label.font ?? Self.defaultFont
@@ -1006,16 +1059,14 @@ fileprivate final class MacToastPresenter {
 
     private weak var toast: ToastView?
     private let duration: TimeInterval?
-    private let type: ToastType
     private let isShowTop: Bool
     private var topConstraint: NSLayoutConstraint?
     private var dismissTimer: Timer?
     private var isDismissing = false
 
-    init(toast: ToastView, duration: TimeInterval?, type: ToastType, isShowTop: Bool) {
+    init(toast: ToastView, duration: TimeInterval?, isShowTop: Bool) {
         self.toast = toast
         self.duration = duration
-        self.type = type
         self.isShowTop = isShowTop
     }
 
@@ -1062,7 +1113,7 @@ fileprivate final class MacToastPresenter {
             containerView.layoutSubtreeIfNeeded()
         } completionHandler: { [weak self] in
             guard let self, !self.isDismissing, let toast = self.toast, toast.superview != nil else { return }
-            if self.type == .negative {
+            if toast.type == .negative {
                 toast.shake()
             }
             if let duration = self.duration {
@@ -1104,11 +1155,10 @@ private func presentToast(
         guard let window = NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible }),
               let containerView = window.contentView else { return }
 
-        let toast = ToastView(message: message, font: font, theme: theme)
+        let toast = ToastView(message: message, type: type, font: font, theme: theme)
         let presenter = MacToastPresenter(
             toast: toast,
             duration: duration.seconds,
-            type: type,
             isShowTop: isShowTop
         )
         toast.presenter = presenter
@@ -1124,7 +1174,7 @@ public extension NSView {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive
+        type: ToastType = .normal
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: ToastView.defaultFont)
     }
@@ -1136,7 +1186,7 @@ public extension NSView {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: NSFont = ToastView.defaultFont
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: font, theme: .system)
@@ -1144,12 +1194,12 @@ public extension NSView {
 
     /// 지정된 테마로 현재 윈도우에 토스트를 표시합니다.
     /// - Parameters:
-    ///   - theme: 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
+    ///   - theme: 일반 토스트의 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
     func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: NSFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
@@ -1163,7 +1213,7 @@ public extension NSViewController {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive
+        type: ToastType = .normal
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: ToastView.defaultFont)
     }
@@ -1175,7 +1225,7 @@ public extension NSViewController {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: NSFont = ToastView.defaultFont
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: font, theme: .system)
@@ -1183,12 +1233,12 @@ public extension NSViewController {
 
     /// 지정된 테마로 현재 윈도우에 토스트를 표시합니다.
     /// - Parameters:
-    ///   - theme: 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
+    ///   - theme: 일반 토스트의 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
     func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: NSFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
@@ -1202,7 +1252,7 @@ public extension View {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive
+        type: ToastType = .normal
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: ToastView.defaultFont)
     }
@@ -1214,7 +1264,7 @@ public extension View {
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: NSFont = ToastView.defaultFont
     ) {
         sbShowToast(message: message, duration: duration, isShowTop: isShowTop, type: type, font: font, theme: .system)
@@ -1222,12 +1272,12 @@ public extension View {
 
     /// 지정된 테마로 현재 윈도우에 토스트를 표시합니다.
     /// - Parameters:
-    ///   - theme: 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
+    ///   - theme: 일반 토스트의 배경과 글자색을 결정합니다. 기본값은 시스템 설정과 반대 테마를 적용하는 `.system`입니다.
     func sbShowToast(
         message: String,
         duration: ToastDuration = .short,
         isShowTop: Bool = false,
-        type: ToastType = .positive,
+        type: ToastType = .normal,
         font: NSFont = ToastView.defaultFont,
         theme: ToastTheme = .system
     ) {
