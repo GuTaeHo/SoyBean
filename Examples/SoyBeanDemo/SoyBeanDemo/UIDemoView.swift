@@ -27,6 +27,9 @@ struct UIDemoView: View {
                 CommonDemoLink("흔들림·로딩·햅틱", symbol: "waveform") {
                     SwiftUIModifierDemoView()
                 }
+                CommonDemoLink("사이드바", symbol: "sidebar.left") {
+                    SidebarDemoView()
+                }
                 CommonDemoLink("폼 검증·키보드 대응", symbol: "keyboard") {
                     ValidationFormDemoView()
                 }

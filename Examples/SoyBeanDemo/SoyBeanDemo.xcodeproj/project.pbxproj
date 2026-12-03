@@ -20,6 +20,7 @@
 		B551F383237B8866BE12EFA2 /* UIKitDemoScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3E48D1B9C70756DF93A1A43 /* UIKitDemoScreen.swift */; };
 		EE241620C44C432A997A3E94 /* UIKitDemoComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DD0BF32FF6B16289E6FA2A /* UIKitDemoComponents.swift */; };
 		C5B30BC500C7F5F76FE45EF4 /* SystemSheetDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A413EDC5AD18F619855D51D /* SystemSheetDemoView.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* SidebarDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60718293A4B5D /* SidebarDemoView.swift */; };
 		95223D6C2F7A798C16F54030 /* SwiftUIModifierDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */; };
 		498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */; };
 		09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */; };
@@ -46,6 +47,7 @@
 		E3E48D1B9C70756DF93A1A43 /* UIKitDemoScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIKitDemoScreen.swift; sourceTree = "<group>"; };
 		48DD0BF32FF6B16289E6FA2A /* UIKitDemoComponents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIKitDemoComponents.swift; sourceTree = "<group>"; };
 		6A413EDC5AD18F619855D51D /* SystemSheetDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SystemSheetDemoView.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A60718293A4B5D /* SidebarDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarDemoView.swift; sourceTree = "<group>"; };
 		19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftUIModifierDemoView.swift; sourceTree = "<group>"; };
 		5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIDemoView.swift; sourceTree = "<group>"; };
 		224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToastPlaygroundView.swift; sourceTree = "<group>"; };
@@ -91,6 +93,7 @@
 				E3E48D1B9C70756DF93A1A43 /* UIKitDemoScreen.swift */,
 				48DD0BF32FF6B16289E6FA2A /* UIKitDemoComponents.swift */,
 				6A413EDC5AD18F619855D51D /* SystemSheetDemoView.swift */,
+				B1C2D3E4F5A60718293A4B5D /* SidebarDemoView.swift */,
 				19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */,
 				5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */,
 				224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */,
@@ -202,6 +205,7 @@
 				B551F383237B8866BE12EFA2 /* UIKitDemoScreen.swift in Sources */,
 				EE241620C44C432A997A3E94 /* UIKitDemoComponents.swift in Sources */,
 				C5B30BC500C7F5F76FE45EF4 /* SystemSheetDemoView.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* SidebarDemoView.swift in Sources */,
 				95223D6C2F7A798C16F54030 /* SwiftUIModifierDemoView.swift in Sources */,
 				498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */,
 				09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */,
