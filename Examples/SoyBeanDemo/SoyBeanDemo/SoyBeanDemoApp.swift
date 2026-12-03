@@ -23,6 +23,7 @@ private struct DemoView: View {
                     CommonDemoLink("화면 구성과 피드백", symbol: "square.on.square", detail: "SwiftUI · UIKit · 토스트") { UIDemoView() }
                     CommonDemoLink("입력 변환과 검증", symbol: "textformat.123", detail: "문자열 · 날짜 · JSON") { ConversionDemoView() }
                     CommonDemoLink("이벤트와 로그", symbol: "waveform.path.ecg", detail: "연속 탭 · Combine · 디버그 로그") { EventDemoView() }
+                    CommonDemoLink("저장소와 시스템 연동", symbol: "externaldrive", detail: "UserDefaults · Keychain · 외부 앱") { SystemDemoView() }
                 }
 
                 CommonDemoCard {

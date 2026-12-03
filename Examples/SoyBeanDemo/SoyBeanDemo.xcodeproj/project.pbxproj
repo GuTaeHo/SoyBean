@@ -23,6 +23,7 @@
 		95223D6C2F7A798C16F54030 /* SwiftUIModifierDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */; };
 		498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */; };
 		09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */; };
+		4C6DEC05931878956C97472F /* SystemDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D2DC4FC78AD841BF4CAFC2 /* SystemDemoView.swift */; };
 		54B57E3812711D0D4F879E53 /* SwiftUIStyleDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */; };
 		76051ABECCE92986F7B8C7CF /* EventDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFEB1E6A754FDCE6E796C089 /* EventDemoView.swift */; };
 		A3A0E02869281038E846F8B4 /* ConversionDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD343BB63AC96B68822322D /* ConversionDemoView.swift */; };
@@ -48,6 +49,7 @@
 		19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftUIModifierDemoView.swift; sourceTree = "<group>"; };
 		5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIDemoView.swift; sourceTree = "<group>"; };
 		224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToastPlaygroundView.swift; sourceTree = "<group>"; };
+		98D2DC4FC78AD841BF4CAFC2 /* SystemDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SystemDemoView.swift; sourceTree = "<group>"; };
 		4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftUIStyleDemoView.swift; sourceTree = "<group>"; };
 		CFEB1E6A754FDCE6E796C089 /* EventDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EventDemoView.swift; sourceTree = "<group>"; };
 		BAD343BB63AC96B68822322D /* ConversionDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConversionDemoView.swift; sourceTree = "<group>"; };
@@ -92,6 +94,7 @@
 				19EA32D56F810A4A69142176 /* SwiftUIModifierDemoView.swift */,
 				5E8C28393A5ABA996FD4AE6A /* UIDemoView.swift */,
 				224FF634CCFEBEA20370E481 /* ToastPlaygroundView.swift */,
+				98D2DC4FC78AD841BF4CAFC2 /* SystemDemoView.swift */,
 				4DEF6682AE8B64ED1355864B /* SwiftUIStyleDemoView.swift */,
 				CFEB1E6A754FDCE6E796C089 /* EventDemoView.swift */,
 				BAD343BB63AC96B68822322D /* ConversionDemoView.swift */,
@@ -202,6 +205,7 @@
 				95223D6C2F7A798C16F54030 /* SwiftUIModifierDemoView.swift in Sources */,
 				498874903EB4D3D5C018FECB /* UIDemoView.swift in Sources */,
 				09010B456950977286F1930E /* ToastPlaygroundView.swift in Sources */,
+				4C6DEC05931878956C97472F /* SystemDemoView.swift in Sources */,
 				54B57E3812711D0D4F879E53 /* SwiftUIStyleDemoView.swift in Sources */,
 				76051ABECCE92986F7B8C7CF /* EventDemoView.swift in Sources */,
 				A3A0E02869281038E846F8B4 /* ConversionDemoView.swift in Sources */,
