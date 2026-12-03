@@ -74,6 +74,7 @@ The package declares iOS 15+, macOS 12+, and watchOS 8+. A declared platform doe
 | Logging and general utilities | Yes | Yes | Yes, where the underlying Apple framework is available |
 | Shared SwiftUI components | Yes | Yes | Yes, subject to API availability checks |
 | Keyboard publishers | Yes | No | No |
+| Sidebar drawer | Yes | No | No |
 | UIKit extensions and haptics | Yes | No | No |
 | AppKit-specific helpers | No | Yes | No |
 | Toast presentation | UIKit | AppKit | No |

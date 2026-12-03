@@ -20,6 +20,9 @@
 | `View.scrollsToValidationField(_:proxy:)` | 실패한 입력 항목으로 스크롤하고 대상을 초기화합니다. | 전체 |
 | `Animation.validationShake` | 입력 검증 실패에 사용하는 흔들림 애니메이션입니다. | 전체 |
 | `View.contentMaxWidth(_:)` | iOS regular 너비 또는 macOS에서 콘텐츠 최대 너비를 제한합니다. | iOS, macOS |
+| `View.sidebar(isPresented:width:edge:...)` | 화면 뒤에 사이드바를 두고 화면을 밀어 드러냅니다. 가장자리 스와이프, 탭으로 닫기를 지원합니다. | iOS |
+| `View.sidebarDragExcluded()` | 이 영역에서 시작한 드래그를 사이드바 스와이프에서 제외합니다. | iOS |
+| `View.sidebarScrollAxisLocked()` | 사이드바 안의 스크롤이 처음 판정한 축을 유지하게 합니다. | iOS |
 | `View.keyboardAdaptive(_:isIgnoreSafeArea:)` | 키보드와 겹치는 만큼 하단 여백을 변경합니다. | iOS |
 | `View.alertPresentationHaptics(isPresented:)` | 얼럿이 나타날 때 경고 햅틱을 실행합니다. | iOS |
 | `View.controlValueHaptics(value:)` | 전달한 값이 바뀔 때 선택 햅틱을 실행합니다. | iOS |
@@ -47,6 +50,31 @@ Form {
 .indicator(isLoading: viewModel.isLoading)
 .keyboardAdaptive()
 .contentMaxWidth()
+```
+
+### 사이드바
+
+`sidebar(isPresented:)`는 사이드바를 화면 뒤에 깔고, 위 화면을 반대 방향으로 밀어 드러냅니다. 밀려난 화면은 드러난 비율만큼 모서리가 둥글어지고 그림자가 짙어지며, iOS 26 이상에서는 기기 디스플레이 곡률을 따릅니다. 내비게이션 막대까지 함께 밀려나도록 `NavigationView` 바깥에 적용합니다.
+
+- 닫힌 상태에서는 사이드바가 붙은 가장자리 24pt에서 시작한 가로 스와이프만 사이드바를 엽니다. 열린 상태에서는 화면 어디서든 닫는 방향으로 스와이프하거나 밀려난 화면을 누르면 닫힙니다.
+- 사이드바 폭은 기본 288pt이며 화면 폭의 80%를 넘지 않습니다.
+- 처음 판정한 가로·세로 축을 손을 뗄 때까지 유지해 목록 스크롤과 겹치지 않습니다. 손을 뗄 때는 관성을 반영해 열림 여부를 정합니다.
+- 화면 안에 자체 가로 제스처가 있으면 `\.sidebarEdgeActivation` 값의 `capturesDrag(startingAt:)`로 사이드바 몫의 드래그를 양보합니다. 위치는 `SidebarMetrics.contentCoordinateSpace` 좌표 공간 기준입니다.
+- 함께 밀리지 않는 고정 층(예: 탭 바 위 버튼)은 `onRevealChange`로 드러남 여부를 받아 숨깁니다.
+
+```swift
+@State private var showsSidebar = false
+
+NavigationView {
+    CalendarView()
+        .toolbar {
+            Button { showsSidebar.toggle() } label: { Image(systemName: "sidebar.left") }
+        }
+}
+.sidebar(isPresented: $showsSidebar, background: surfaceColor) {
+    FilterList()
+        .sidebarScrollAxisLocked()
+}
 ```
 
 ### 글래스 버튼과 키보드 닫기
