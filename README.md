@@ -69,6 +69,10 @@ import SoyBeanUI
 import SoyBeanUtil
 ```
 
+## iOS 데모 실행
+
+[SoyBeanDemo 프로젝트](Examples/SoyBeanDemo/SoyBeanDemo.xcodeproj)를 Xcode로 열고 `SoyBeanDemo` 스킴과 iPhone 시뮬레이터를 선택한 뒤 ⌘R을 누릅니다. 데모에서 토스트와 설치 경로 조회를 확인할 수 있습니다. 저장소 루트의 패키지를 로컬로 참조하므로 SoyBean 변경 사항은 다음 빌드에 반영됩니다.
+
 ## 빠른 사용법
 
 ### 객체 설정과 Auto Layout
