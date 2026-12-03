@@ -6,9 +6,6 @@ public extension UITextField {
     func addDoneButtonOnKeyboard(title: String = "닫기",
                                  clickClosure: ((UIBarButtonItem) -> Void)? = nil)
     {
-        let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 50))
-        toolbar.barStyle = .default
-
         let flexibleSpace = UIBarButtonItem.flexibleSpace()
 
         var done: UIBarButtonItem
@@ -26,11 +23,7 @@ public extension UITextField {
             done.tintColor = .darkGray
         }
 
-        let toolbarItems = [flexibleSpace, done]
-        toolbar.setItems(toolbarItems, animated: true)
-        toolbar.sizeToFit()
-
-        inputAccessoryView = toolbar
+        installKeyboardToolbar(items: [flexibleSpace, done])
     }
 
     /// 키보드 상단에 이전/다음/완료 버튼이 포함된 툴바를 표시합니다
@@ -43,9 +36,6 @@ public extension UITextField {
                                                nextClosure: @escaping (UIBarButtonItem) -> Void = { _ in },
                                                doneClosure: ((UIBarButtonItem) -> Void)? = nil)
     {
-        let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 50))
-        toolbar.barStyle = .default
-
         let previous = UIBarButtonItem(title: previousTitle, style: .plain, closure: previousClosure)
         previous.isEnabled = isPreviousEnabled
 
@@ -69,8 +59,16 @@ public extension UITextField {
             done.tintColor = .darkGray
         }
 
-        let toolbarItems = [previous, next, flexibleSpace, done]
-        toolbar.setItems(toolbarItems, animated: true)
+        installKeyboardToolbar(items: [previous, next, flexibleSpace, done])
+    }
+
+    private func installKeyboardToolbar(items: [UIBarButtonItem]) {
+        let appearance = UIToolbarAppearance()
+        appearance.configureWithTransparentBackground()
+
+        let toolbar = UIToolbar()
+        toolbar.standardAppearance = appearance
+        toolbar.setItems(items, animated: false)
         toolbar.sizeToFit()
 
         inputAccessoryView = toolbar

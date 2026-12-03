@@ -29,6 +29,10 @@ final class UIKitInputDemoViewController: UIKitDemoScrollViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        // 포커스한 입력란은 키보드 위로 스크롤하고 본문은 투명한 툴바 뒤까지 표시한다.
+        scrollView.clipsToBounds = false
+        view.clipsToBounds = true
+
         contentStack.addArrangedSubviews(
             makeScrollSection(),
             makeTextFieldSection(),
