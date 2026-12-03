@@ -17,7 +17,7 @@ struct CommonDemoTextField<Field: Hashable>: View {
     @Environment(\.isEnabled) private var isEnabled
     @FocusState private var localFocus: Field?
     @State private var showsPassword = false
-    @ScaledMetric(relativeTo: .body) private var minimumHeight: CGFloat = 48
+    @ScaledMetric(relativeTo: .body) private var cornerRadius = DemoMetrics.cornerRadius
 
     init(
         _ placeholder: String,
@@ -106,7 +106,7 @@ struct CommonDemoTextField<Field: Hashable>: View {
         }
     }
 
-    private var cornerRadius: CGFloat { kind == .multiline ? 24 : minimumHeight / 2 }
+    private var minimumHeight: CGFloat { cornerRadius * 2 }
 
     private var borderColor: Color {
         if isInvalid { return .red }

@@ -14,7 +14,7 @@ struct ConversionDemoView: View {
     }
 
     private var basicTypes: some View {
-        CommonDemoCard("기본 타입") {
+        CommonDemoListCard("기본 타입") {
             link("문자열과 이모지", "안녕 👩‍💻", "") { text, _ in
                 let optional = text.toOptionalIfEmpty
                 let emoji = text.filter(\.isEmoji)
@@ -68,7 +68,7 @@ struct ConversionDemoView: View {
     }
 
     private var formatting: some View {
-        CommonDemoCard("변환과 검증") {
+        CommonDemoListCard("변환과 검증") {
             link("버전 비교", "1.10", "비교할 버전", "1.2") { a, b in
                 let lhs = try AppVersion(a)
                 let rhs = try AppVersion(b)
@@ -127,7 +127,7 @@ struct ConversionDemoView: View {
     }
 
     private var errors: some View {
-        CommonDemoCard("오류 메시지") {
+        CommonDemoListCard("오류 메시지") {
             link("오류 설명", "입력값을 확인하세요.", "날짜 형식", "yyyy-MM-dd") { text, format in
                 let errors: [Error] = [
                     SoyBeanError.message(text), SoyBeanError.invalidURL, SoyBeanError.externalAppOpenError,
@@ -140,7 +140,7 @@ struct ConversionDemoView: View {
     }
 
     private var serialization: some View {
-        CommonDemoCard("직렬화") {
+        CommonDemoListCard("직렬화") {
             link("JSON 정렬과 딕셔너리 판독", #"{"count":2,"items":[true,false]}"#, "") { text, _ in
                 let dictionary = Data(text.utf8).toJSONDictionary
                 let keys = dictionary?.keys.sorted().joined(separator: ", ") ?? "딕셔너리 없음"
@@ -216,7 +216,22 @@ private struct InputDemoView: View {
     var body: some View {
         ScrollViewReader { proxy in
             CommonDemoPage {
-                CommonDemoCard("입력") {
+                CommonDemoCard {
+                    HStack {
+                        Text("입력")
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Button {
+                            input = sample
+                            secondInput = secondSample
+                            result = nil
+                        } label: {
+                            Label("예문 복원", systemImage: "arrow.clockwise")
+                        }
+                        .labelStyle(.iconOnly)
+                        .demoGlassAction()
+                    }
+
                     CommonDemoTextField("테스트 입력값", text: $input, kind: .multiline, field: .input, focus: $focusedField)
 
                     if !secondLabel.isEmpty {
@@ -224,11 +239,15 @@ private struct InputDemoView: View {
                         CommonDemoTextField(secondLabel, text: $secondInput, field: .secondary, focus: $focusedField)
                     }
 
-                    Button("예문 복원") {
-                        input = sample
-                        secondInput = secondSample
-                        result = nil
+                    Button {
+                        focusedField = nil
+                        do { result = try run(input, secondInput) }
+                        catch { result = error.localizedDescription }
+                        runCount += 1
+                    } label: {
+                        Label("실행", systemImage: "play.fill")
                     }
+                    .labelStyle(.iconOnly)
                     .demoGlassAction()
                 }
 
@@ -242,11 +261,8 @@ private struct InputDemoView: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                CommonDemoActionBar(title: "실행", dismissKeyboard: focusedField == nil ? nil : { focusedField = nil }) {
-                    focusedField = nil
-                    do { result = try run(input, secondInput) }
-                    catch { result = error.localizedDescription }
-                    runCount += 1
+                if focusedField != nil {
+                    CommonDemoActionBar(title: "닫기") { focusedField = nil }
                 }
             }
             .onChange(of: runCount) { _ in

@@ -9,7 +9,7 @@ struct SystemSheetDemoView: View {
 
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard {
+            CommonDemoListCard {
                 CommonDemoLink("공유 시트", symbol: "square.and.arrow.up") {
                     CommonDemoPage { ShareSection(request: $shareRequest) }
                         .navigationTitle("공유 시트")

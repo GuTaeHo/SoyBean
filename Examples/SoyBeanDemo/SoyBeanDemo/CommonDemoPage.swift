@@ -1,6 +1,11 @@
 import SoyBean
 import SwiftUI
 
+/// 섹션 배경과 입력란에 적용하는 기본 모서리 반경이다.
+enum DemoMetrics {
+    static let cornerRadius: CGFloat = 24
+}
+
 /// 데모 목록과 상세 카드의 여백, 배경과 iPad 콘텐츠 너비를 통일한다.
 struct CommonDemoPage<Content: View>: View {
     @ViewBuilder let content: Content
@@ -20,6 +25,7 @@ struct CommonDemoPage<Content: View>: View {
 
 /// 한 기능의 설정과 실행 결과를 같은 표면에 표시한다.
 struct CommonDemoCard<Content: View>: View {
+    @ScaledMetric(relativeTo: .body) private var cornerRadius = DemoMetrics.cornerRadius
     private let title: String?
     private let footer: String?
     private let content: Content
@@ -48,7 +54,38 @@ struct CommonDemoCard<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+/// 목록 항목 사이에만 구분선을 배치한다.
+@resultBuilder
+enum DemoListBuilder {
+    static func buildPartialBlock<First: View>(first: First) -> First { first }
+
+    @ViewBuilder
+    static func buildPartialBlock<Rows: View, Row: View>(accumulated: Rows, next: Row) -> some View {
+        accumulated
+        Divider()
+            .opacity(0.5)
+            .padding(.horizontal, 8)
+            .accessibilityHidden(true)
+        next
+    }
+}
+
+/// 기능 목록을 공통 섹션 배경에 표시한다.
+struct CommonDemoListCard<Rows: View>: View {
+    private let title: String?
+    private let rows: Rows
+
+    init(_ title: String? = nil, @DemoListBuilder rows: () -> Rows) {
+        self.title = title
+        self.rows = rows()
+    }
+
+    var body: some View {
+        CommonDemoCard(title) { rows }
     }
 }
 

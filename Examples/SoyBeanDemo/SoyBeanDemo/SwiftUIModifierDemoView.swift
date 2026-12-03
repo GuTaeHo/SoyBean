@@ -6,7 +6,7 @@ import UIKit
 struct SwiftUIModifierDemoView: View {
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard {
+            CommonDemoListCard {
                 CommonDemoLink("흔들림", symbol: "waveform.path") {
                     CommonDemoPage { ShakeSection() }.navigationTitle("흔들림")
                 }

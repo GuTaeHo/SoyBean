@@ -10,7 +10,7 @@ struct PaletteDemoView: View {
 
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard("버튼과 탐색") {
+            CommonDemoListCard("버튼과 탐색") {
                 row(.primaryAction, title: "주요 버튼", usage: "확인·저장처럼 화면의 주된 실행 버튼 배경에 사용합니다.",
                     pastel: (.primaryActionPastel, "주요 작업을 안내하는 카드의 배경에 사용합니다."))
                 row(.onPrimaryAction, title: "주요 버튼 글자", usage: "주요 버튼 위의 제목과 아이콘에 사용합니다.")
@@ -19,7 +19,7 @@ struct PaletteDemoView: View {
                 row(.link, title: "링크", usage: "다른 화면이나 상세 정보로 이동하는 링크에 사용합니다.",
                     pastel: (.linkPastel, "상세 화면으로 이동하는 링크 카드의 배경에 사용합니다."))
             }
-            CommonDemoCard("강조와 피드백") {
+            CommonDemoListCard("강조와 피드백") {
                 row(.highlightBackground, title: "혜택 강조", usage: "쿠폰이나 혜택 배지 배경에 사용합니다.",
                     pastel: (.highlightPastel, "쿠폰과 혜택 안내 영역의 배경에 사용합니다."))
                 row(.premiumAccent, title: "구독 강조", usage: "구독 상품이나 유료 기능을 구분하는 배지에 사용합니다.",
@@ -32,7 +32,7 @@ struct PaletteDemoView: View {
                 row(.negativeAccent, title: "오류 강조", usage: "입력 오류 아이콘과 실패 상태의 테두리에 사용합니다.")
                 row(.negativeBackground, title: "오류 배경", usage: "실패·오류 토스트의 배경에 검정 글자와 함께 사용합니다.")
             }
-            CommonDemoCard("본문과 표면") {
+            CommonDemoListCard("본문과 표면") {
                 row(.primaryText, title: "본문", usage: "제목과 본문처럼 먼저 읽어야 하는 내용에 사용합니다.")
                 row(.secondaryText, title: "보조 글자", usage: "날짜·단위·보충 설명에 사용합니다.")
                 row(.pageBackground, title: "화면 배경", usage: "목록이나 카드 뒤의 화면 전체 배경에 사용합니다.")
@@ -91,7 +91,7 @@ struct PaletteDemoView: View {
 struct SwiftUIStyleDemoView: View {
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard {
+            CommonDemoListCard {
                 CommonDemoLink("HEX 색상", symbol: "number") {
                     CommonDemoPage { HexColorSection() }.navigationTitle("HEX 색상")
                 }

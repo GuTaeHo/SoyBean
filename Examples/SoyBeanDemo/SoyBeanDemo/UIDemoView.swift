@@ -11,13 +11,13 @@ struct UIDemoView: View {
 
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard {
+            CommonDemoListCard {
                 CommonDemoLink("토스트 플레이그라운드", symbol: "text.bubble") {
                     ToastPlaygroundView()
                 }
             }
 
-            CommonDemoCard("SwiftUI") {
+            CommonDemoListCard("SwiftUI") {
                 CommonDemoLink("공용 색상표", symbol: "paintpalette") {
                     PaletteDemoView()
                 }
@@ -35,7 +35,7 @@ struct UIDemoView: View {
                 }
             }
 
-            CommonDemoCard("UIKit") {
+            CommonDemoListCard("UIKit") {
                 CommonDemoLink("제약·스택·뷰 확장", symbol: "square.stack.3d.up") {
                     UIKitDemoScreen(title: "제약·스택·뷰 확장") { UIKitLayoutDemoViewController() }
                 }

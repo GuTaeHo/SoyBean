@@ -6,7 +6,7 @@ import SwiftUI
 struct SystemDemoView: View {
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard {
+            CommonDemoListCard {
                 CommonDemoLink("UserDefaults와 마이그레이션", symbol: "archivebox") { DefaultsDemoView() }
                 CommonDemoLink("Keychain", symbol: "key") { KeychainDemoView() }
                 CommonDemoLink("클립보드와 외부 앱", symbol: "doc.on.clipboard") { ApplicationDemoView() }

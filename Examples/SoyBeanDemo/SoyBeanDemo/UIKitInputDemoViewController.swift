@@ -289,7 +289,7 @@ private final class DemoUIKitTextField: UITextField {
         leftViewMode = .always
         clearButtonMode = .whileEditing
         addTarget(self, action: #selector(updateBorder), for: [.editingDidBegin, .editingDidEnd])
-        heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+        heightAnchor.constraint(greaterThanOrEqualToConstant: DemoMetrics.cornerRadius * 2).isActive = true
     }
 
     required init?(coder: NSCoder) { super.init(coder: coder) }
@@ -297,6 +297,7 @@ private final class DemoUIKitTextField: UITextField {
     override func layoutSubviews() {
         super.layoutSubviews()
 
+        layer.cornerCurve = .continuous
         layer.cornerRadius = bounds.height / 2
         updateBorder()
     }

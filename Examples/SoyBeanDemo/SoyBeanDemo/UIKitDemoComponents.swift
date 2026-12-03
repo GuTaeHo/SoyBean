@@ -30,7 +30,7 @@ enum UIKitDemo {
             subviews: [titleLabel] + items
         )
         stack.backgroundColor = .secondarySystemGroupedBackground
-        stack.layer.cornerRadius = cornerRadius
+        stack.layer.cornerRadius = DemoMetrics.cornerRadius
         stack.layer.cornerCurve = .continuous
 
         if let footer { stack.addArrangedSubview(makeCaption(footer)) }
