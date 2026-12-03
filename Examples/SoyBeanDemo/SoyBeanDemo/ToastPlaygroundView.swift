@@ -8,6 +8,7 @@ struct ToastPlaygroundView: View {
         static let defaultFontSize: Double = 14
         static let fontSizeRange: ClosedRange<Double> = 10...28
         static let customDurations = Array(stride(from: 0.5, through: 15, by: 0.5))
+        static let sidebarWidth: CGFloat = 360
         // `ToastView.defaultFont`는 공개되지 않아 같은 값을 둔다.
         static let defaultFont = UIFont.systemFont(ofSize: 14, weight: .medium)
     }
@@ -18,8 +19,6 @@ struct ToastPlaygroundView: View {
         case style = "스타일"
     }
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var optionGroup = OptionGroup.position
     @State private var showsOptions = false
     @State private var message = ToastSample.oneLine.text
@@ -40,13 +39,33 @@ struct ToastPlaygroundView: View {
     @FocusState private var focusedEditor: Bool?
 
     var body: some View {
+        playground
+            .sidebar(
+                isPresented: $showsOptions,
+                width: Metrics.sidebarWidth,
+                edge: .trailing,
+                background: Color(uiColor: .systemGroupedBackground)
+            ) {
+                optionsView
+                    .accessibilityAction(.escape) { showsOptions = false }
+            }
+            .navigationTitle("토스트")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var playground: some View {
         CommonDemoPage {
             messageSection
             CommonDemoCard("표시 옵션") {
                 LabeledValueRow(title: "호출 방식", value: usesMotion ? "UIWindow" : entryPoint.title)
                 LabeledValueRow(title: "위치 · 시간", value: "\(positionTitle) · \(durationTitle)")
-                optionsControl
-                    .demoGlassAction()
+                Button {
+                    focusedEditor = nil
+                    showsOptions = true
+                } label: {
+                    Label("표시 옵션 변경", systemImage: "sidebar.right")
+                }
+                .demoGlassAction()
             }
 
             if usesMotion, lastWindowToast != nil {
@@ -59,7 +78,6 @@ struct ToastPlaygroundView: View {
 
             if let statusMessage { Text(statusMessage).foregroundColor(.secondary) }
         }
-        .navigationTitle("토스트")
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CommonDemoActionBar(
                 title: "토스트 표시",
@@ -71,24 +89,18 @@ struct ToastPlaygroundView: View {
 
     // MARK: - 섹션
 
-    @ViewBuilder
-    private var optionsControl: some View {
-        let label = Label("표시 옵션 변경", systemImage: "slider.horizontal.3")
-
-        if UIDevice.current.userInterfaceIdiom == .pad, horizontalSizeClass == .regular, verticalSizeClass != .compact {
-            Button { showsOptions = true } label: { label }
-                .popover(isPresented: $showsOptions) {
-                    NavigationView { optionsView }
-                        .navigationViewStyle(.stack)
-                        .frame(idealWidth: 420, idealHeight: 520)
-                }
-        } else {
-            NavigationLink(isActive: $showsOptions) { optionsView } label: { label }
-        }
-    }
-
     private var optionsView: some View {
         VStack(spacing: 0) {
+            HStack {
+                Text("표시 옵션")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("완료") { showsOptions = false }
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .padding(.horizontal, 16)
+
             Picker("옵션 분류", selection: $optionGroup) {
                 ForEach(OptionGroup.allCases, id: \.self) { group in
                     Text(group.rawValue).tag(group)
@@ -109,16 +121,9 @@ struct ToastPlaygroundView: View {
                     fontSection
                 }
             }
+            .sidebarScrollAxisLocked()
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationTitle("표시 옵션")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("완료") { showsOptions = false }
-            }
-        }
-        .onAppear { focusedEditor = nil }
     }
 
     private var messageSection: some View {
@@ -158,6 +163,7 @@ struct ToastPlaygroundView: View {
                         Text(entryPoint.title).tag(entryPoint)
                     }
                 }
+                .pickerStyle(.menu)
                 Picker("위치", selection: $isShowTop) {
                     Text("중앙").tag(false)
                     Text("상단").tag(true)
@@ -239,6 +245,7 @@ struct ToastPlaygroundView: View {
                     Text(fontType.rawValue).tag(FontType?.some(fontType))
                 }
             }
+            .pickerStyle(.menu)
 
             if fontType != nil {
                 Stepper(value: $fontSize, in: Metrics.fontSizeRange, step: 2) {
