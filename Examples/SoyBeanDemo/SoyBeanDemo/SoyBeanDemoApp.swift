@@ -18,14 +18,8 @@ private struct DemoView: View {
     var body: some View {
         NavigationView {
             List {
-                Section("토스트") {
-                    Button("성공 토스트 표시") {
-                        sbShowToast(message: "저장되었습니다.", type: .positive)
-                    }
-
-                    Button("오류 토스트 표시") {
-                        sbShowToast(message: "저장할 수 없습니다.", type: .negative)
-                    }
+                Section("기능 테스트") {
+                    NavigationLink("화면 구성과 피드백") { UIDemoView() }
                 }
 
                 Section("앱 설치 경로") {
