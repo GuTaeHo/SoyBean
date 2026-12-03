@@ -350,7 +350,7 @@ final class UIKitLayoutDemoViewController: UIKitDemoScrollViewController {
                 previewStack,
                 UIKitDemo.makeLabeledRow("axis", control: axisControl),
                 UIKitDemo.makeLabeledRow("distribution", control: distributionControl),
-                UIStackView(axis: .vertical, spacing: UIKitDemo.itemSpacing, subviews: [UIKitDemo.makeCaption("padding"), paddingControl]),
+                UIKitDemo.makeLabeledRow("padding", control: paddingControl),
                 UIKitDemo.makeButtonRow([addButton, removeButton, clearButton]),
             ]
         )

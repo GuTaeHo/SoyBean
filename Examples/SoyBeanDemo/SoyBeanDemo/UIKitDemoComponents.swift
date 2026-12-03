@@ -78,7 +78,7 @@ enum UIKitDemo {
 
     /// 버튼을 제목 너비로 오른쪽에 모아 배치한다.
     static func makeButtonRow(_ buttons: [UIButton]) -> UIStackView {
-        let row = UIStackView(axis: .horizontal, spacing: itemSpacing, alignment: .center, subviews: buttons)
+        let row = DemoActionStack(axis: .horizontal, spacing: itemSpacing, alignment: .center, subviews: buttons)
         row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         return UIStackView(axis: .vertical, alignment: .trailing, subviews: [row])
     }
@@ -90,14 +90,34 @@ enum UIKitDemo {
         }
     }
 
-    /// 제목과 컨트롤을 가로로 배치한 행을 만든다.
+    /// 분할 선택기는 제목 아래에서 전체 너비를 사용하고 나머지 컨트롤은 제목 옆에 배치한다.
     static func makeLabeledRow(_ title: String, control: UIView) -> UIStackView {
         let label = UILabel().then {
             $0.text = title
             $0.font = .preferredFont(forTextStyle: .subheadline)
+            $0.adjustsFontForContentSizeCategory = true
+            $0.numberOfLines = 0
             $0.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         }
+        if control is UISegmentedControl {
+            return UIStackView(axis: .vertical, spacing: itemSpacing, subviews: [label, control])
+        }
+
         return UIStackView(axis: .horizontal, spacing: itemSpacing, alignment: .center, subviews: [label, control])
+    }
+}
+
+/// 접근성 글자 크기에서는 여러 버튼이 각자의 제목 너비를 사용하도록 세로로 배치한다.
+private final class DemoActionStack: UIStackView {
+    override func layoutSubviews() {
+        let stacksVertically = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let targetAxis: NSLayoutConstraint.Axis = stacksVertically ? .vertical : .horizontal
+        if axis != targetAxis {
+            axis = targetAxis
+            alignment = stacksVertically ? .trailing : .center
+        }
+
+        super.layoutSubviews()
     }
 }
 
