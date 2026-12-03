@@ -165,4 +165,12 @@ public extension UIRefreshControl {
         .eraseToAnyPublisher()
     }
 }
+
+public extension UITextField {
+    /// 현재 텍스트와 이후 편집 변경 이벤트의 텍스트를 전달합니다.
+    var textPublisher: AnyPublisher<String?, Never> {
+        Publishers.ControlProperty(control: self, event: .editingChanged, keyPath: \.text)
+            .eraseToAnyPublisher()
+    }
+}
 #endif
