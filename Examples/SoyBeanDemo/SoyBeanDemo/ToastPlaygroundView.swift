@@ -5,14 +5,23 @@ import UIKit
 /// 토스트의 호출 진입점과 표시 옵션을 조합해 실행한다.
 struct ToastPlaygroundView: View {
     private enum Metrics {
-        static let editorMinHeight: CGFloat = 88
         static let defaultFontSize: Double = 14
         static let fontSizeRange: ClosedRange<Double> = 10...28
-        static let customSecondsRange: ClosedRange<Double> = 0.5...15
+        static let customDurations = Array(stride(from: 0.5, through: 15, by: 0.5))
         // `ToastView.defaultFont`는 공개되지 않아 같은 값을 둔다.
         static let defaultFont = UIFont.systemFont(ofSize: 14, weight: .medium)
     }
 
+    private enum OptionGroup: String, CaseIterable {
+        case position = "위치"
+        case duration = "시간"
+        case style = "스타일"
+    }
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var optionGroup = OptionGroup.position
+    @State private var showsOptions = false
     @State private var message = ToastSample.oneLine.text
     @State private var entryPoint = ToastEntryPoint.swiftUIView
     @State private var isShowTop = false
@@ -28,40 +37,108 @@ struct ToastPlaygroundView: View {
     @State private var textColor = Color.orange
     @State private var lastWindowToast: ToastView?
     @State private var statusMessage: String?
-    @FocusState private var isEditorFocused: Bool
+    @FocusState private var focusedEditor: Bool?
 
     var body: some View {
-        Form {
+        CommonDemoPage {
             messageSection
-            entryPointSection
-            appearanceSection
-            durationSection
-            fontSection
-            actionSection
+            CommonDemoCard("표시 옵션") {
+                LabeledValueRow(title: "호출 방식", value: usesMotion ? "UIWindow" : entryPoint.title)
+                LabeledValueRow(title: "위치 · 시간", value: "\(positionTitle) · \(durationTitle)")
+                optionsControl
+                    .demoGlassAction()
+            }
+
+            if usesMotion, lastWindowToast != nil {
+                Button("마지막 토스트 즉시 제거", role: .destructive) {
+                    lastWindowToast?.removeFromSuperview()
+                    lastWindowToast = nil
+                }
+                .demoGlassAction()
+            }
+
+            if let statusMessage { Text(statusMessage).foregroundColor(.secondary) }
         }
         .navigationTitle("토스트")
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("완료") { isEditorFocused = false }
-            }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            CommonDemoActionBar(
+                title: "토스트 표시",
+                dismissKeyboard: focusedEditor == nil ? nil : { focusedEditor = nil },
+                action: showToast
+            )
         }
     }
 
     // MARK: - 섹션
 
-    private var messageSection: some View {
-        Section("메시지") {
-            TextEditor(text: $message)
-                .frame(minHeight: Metrics.editorMinHeight)
-                .focused($isEditorFocused)
+    @ViewBuilder
+    private var optionsControl: some View {
+        let label = Label("표시 옵션 변경", systemImage: "slider.horizontal.3")
 
-            HStack {
-                ForEach(ToastSample.allCases) { sample in
-                    Button(sample.title) { message = sample.text }
-                        .buttonStyle(.bordered)
+        if UIDevice.current.userInterfaceIdiom == .pad, horizontalSizeClass == .regular, verticalSizeClass != .compact {
+            Button { showsOptions = true } label: { label }
+                .popover(isPresented: $showsOptions) {
+                    NavigationView { optionsView }
+                        .navigationViewStyle(.stack)
+                        .frame(idealWidth: 420, idealHeight: 520)
+                }
+        } else {
+            NavigationLink(isActive: $showsOptions) { optionsView } label: { label }
+        }
+    }
+
+    private var optionsView: some View {
+        VStack(spacing: 0) {
+            Picker("옵션 분류", selection: $optionGroup) {
+                ForEach(OptionGroup.allCases, id: \.self) { group in
+                    Text(group.rawValue).tag(group)
                 }
             }
+            .demoPickerStyle()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+
+            Form {
+                switch optionGroup {
+                case .position:
+                    entryPointSection
+                case .duration:
+                    durationSection
+                case .style:
+                    appearanceSection
+                    fontSection
+                }
+            }
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle("표시 옵션")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("완료") { showsOptions = false }
+            }
+        }
+        .onAppear { focusedEditor = nil }
+    }
+
+    private var messageSection: some View {
+        CommonDemoCard {
+            HStack {
+                Text("메시지")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Menu {
+                    ForEach(ToastSample.allCases) { sample in
+                        Button(sample.title) { message = sample.text }
+                    }
+                } label: {
+                    Label("예문", systemImage: "chevron.down")
+                        .labelStyle(.titleAndIcon)
+                }
+            }
+
+            CommonDemoTextField("토스트 메시지", text: $message, kind: .multiline, field: true, focus: $focusedEditor)
         }
     }
 
@@ -74,7 +151,7 @@ struct ToastPlaygroundView: View {
                     Text("상단 낙하").tag(ToastMotion.dropFromTop)
                     Text("중앙 펼침").tag(ToastMotion.foldAtCenter)
                 }
-                .pickerStyle(.segmented)
+                .demoPickerStyle()
             } else {
                 Picker("진입점", selection: $entryPoint) {
                     ForEach(ToastEntryPoint.allCases) { entryPoint in
@@ -85,7 +162,7 @@ struct ToastPlaygroundView: View {
                     Text("중앙").tag(false)
                     Text("상단").tag(true)
                 }
-                .pickerStyle(.segmented)
+                .demoPickerStyle()
             }
         } header: {
             Text("진입점·위치")
@@ -105,14 +182,14 @@ struct ToastPlaygroundView: View {
                 Text("긍정").tag(ToastType.positive)
                 Text("부정").tag(ToastType.negative)
             }
-            .pickerStyle(.segmented)
+            .demoPickerStyle()
 
             Picker("테마", selection: $theme) {
                 Text("시스템").tag(ToastTheme.system)
                 Text("라이트").tag(ToastTheme.light)
                 Text("다크").tag(ToastTheme.dark)
             }
-            .pickerStyle(.segmented)
+            .demoPickerStyle()
             .disabled(type != .normal)
 
             Toggle("글자색 직접 지정", isOn: $usesCustomTextColor)
@@ -124,7 +201,7 @@ struct ToastPlaygroundView: View {
         } header: {
             Text("유형·테마")
         } footer: {
-            Text("일반은 선택한 테마를 따릅니다. 긍정은 초록색, 부정은 빨간색 배경에 검정 글자로 표시합니다.")
+            Text("글자색은 위치 탭에서 모션을 켠 일반 토스트에 지정할 수 있습니다. 긍정·부정 토스트는 민트·로즈 배경과 검정 글자를 사용합니다.")
         }
     }
 
@@ -135,12 +212,17 @@ struct ToastPlaygroundView: View {
                     Text(option.title).tag(option)
                 }
             }
-            .pickerStyle(.segmented)
+            .demoPickerStyle()
 
             if durationOption == .custom {
-                Stepper(value: $customSeconds, in: Metrics.customSecondsRange, step: 0.5) {
-                    LabeledValueRow(title: "표시 시간", value: String(format: "%.1f초", customSeconds))
+                Picker("표시 시간", selection: $customSeconds) {
+                    ForEach(Metrics.customDurations, id: \.self) { seconds in
+                        Text(String(format: "%.1f초", seconds)).tag(seconds)
+                    }
                 }
+                .pickerStyle(.wheel)
+                .frame(height: 108)
+                .clipped()
             }
         } header: {
             Text("지속 시간")
@@ -166,22 +248,14 @@ struct ToastPlaygroundView: View {
         }
     }
 
-    private var actionSection: some View {
-        Section {
-            Button("토스트 표시", action: showToast)
+    private var positionTitle: String {
+        if usesMotion { return motion == .dropFromTop ? "상단 낙하" : "중앙 펼침" }
 
-            if usesMotion {
-                Button("마지막 토스트 즉시 제거", role: .destructive) {
-                    lastWindowToast?.removeFromSuperview()
-                    lastWindowToast = nil
-                }
-                .disabled(lastWindowToast == nil)
-            }
-        } footer: {
-            if let statusMessage {
-                Text(statusMessage)
-            }
-        }
+        return isShowTop ? "상단" : "중앙"
+    }
+
+    private var durationTitle: String {
+        durationOption == .custom ? String(format: "%.1f초", customSeconds) : durationOption.title
     }
 
     // MARK: - 실행
@@ -203,7 +277,7 @@ struct ToastPlaygroundView: View {
     }
 
     private func showToast() {
-        isEditorFocused = false
+        focusedEditor = nil
         statusMessage = nil
 
         if usesMotion {
@@ -269,11 +343,30 @@ struct ToastPlaygroundView: View {
 
         if usesCustomTextColor && type == .normal { toast.textColor = UIColor(textColor) }
 
+        let observer = ToastRemovalObserver()
+        observer.onRemoval = { [weak toast, lastToast = $lastWindowToast] in
+            if lastToast.wrappedValue === toast { lastToast.wrappedValue = nil }
+        }
+        toast.addSubview(observer)
         lastWindowToast = toast
     }
 
     private func reportMissingPresenter() {
         statusMessage = "키 윈도우나 최상위 화면을 찾을 수 없습니다."
+    }
+}
+
+/// 자동 종료·닫기·직접 제거 모두 실제 토스트가 창에서 이탈할 때 상태에 반영한다.
+private final class ToastRemovalObserver: UIView {
+    var onRemoval: (() -> Void)?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+
+        guard window == nil else { return }
+
+        onRemoval?()
+        onRemoval = nil
     }
 }
 
