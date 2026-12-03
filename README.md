@@ -71,6 +71,8 @@ import SoyBeanUtil
 
 ## iOS 데모 실행
 
+컴포넌트 하나만 미리 보려면 데모 프로젝트의 **Package Dependencies → SoyBean → SoyBeanUI**에서 소스 파일을 열고 Xcode의 **Editor → Canvas**를 켭니다. 예를 들어 `CommonGlassButton.swift`에서는 기본·로딩·비활성 버튼을 비교하고, `NumberAnimationTextView.swift`에서는 Live 모드로 숫자를 바꿔 볼 수 있습니다.
+
 [SoyBeanDemo 프로젝트](Examples/SoyBeanDemo/SoyBeanDemo.xcodeproj)를 Xcode로 열고 `SoyBeanDemo` 스킴과 iPhone 시뮬레이터를 선택한 뒤 ⌘R을 누릅니다. 데모에서 토스트 플레이그라운드, 공용 색상표와 설치 경로 조회를 확인할 수 있습니다. 저장소 루트의 패키지를 로컬로 참조하므로 SoyBean 변경 사항은 다음 빌드에 반영됩니다.
 
 **화면 구성과 피드백 → 토스트 플레이그라운드**에서 토스트 유형과 테마를 선택합니다. **모션 사용**을 켜면 상단 낙하와 중앙 펼침을 선택할 수 있습니다.
