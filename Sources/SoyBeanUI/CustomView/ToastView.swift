@@ -58,7 +58,7 @@ private enum ToastLayout {
     static let textHorizontalInset: CGFloat = 20
     static let windowHorizontalInset: CGFloat = 32
     static let tabletMaximumWidth: CGFloat = 400
-    static let closeIconSize: CGFloat = 20
+    static let closeIconSize: CGFloat = 14
     static let closeTargetSize: CGFloat = 36
     static let closeTrailingInset: CGFloat = 8
     static let closeLabelSpacing: CGFloat = 6
