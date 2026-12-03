@@ -261,6 +261,8 @@ let toast = window.sbShowToast(message: "저장되었습니다.", motion: .dropF
 
 반환된 `ToastView`는 `removeFromSuperview()`로 바로 닫을 수 있습니다. 일반 유형에서는 `textColor`로 글자와 닫기 아이콘 색상을 지정할 수 있습니다.
 
+SwiftUI의 `CommonGlassButton`은 기본형과 작은 링크형(`.compactLink`)을 제공하며 두 형태 모두 로딩(`isLoading`)과 비활성화(`.disabled(_:)`)를 지원합니다. iOS에서는 화면에 `.keyboardDismissButton(isPresented:dismiss:)`을 적용해 키보드 오른쪽 위에 닫기 버튼을 표시할 수 있습니다. [버튼 사용 예제](Documentation/SoyBeanUI.md#글래스-버튼과-키보드-닫기)
+
 SwiftUI 로딩·키보드 대응·검증 피드백과 iOS 공유 화면·캘린더 내보내기는 [SoyBeanUI 전체 기능](Documentation/SoyBeanUI.md), multipart 본문과 알림 첨부 다운로드는 [SoyBeanUtil 전체 기능](Documentation/SoyBeanUtil.md)에서 예제를 확인할 수 있습니다.
 
 ## 문서 구성

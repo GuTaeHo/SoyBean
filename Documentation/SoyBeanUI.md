@@ -8,6 +8,9 @@
 
 | API | 설명 | 플랫폼 |
 | --- | --- | --- |
+| `CommonGlassButton` | 기본형과 작은 링크형 버튼의 눌림, 로딩, 비활성 상태를 표시합니다. | 전체 |
+| `CommonGlassLinkButtonLabel` | 내비게이션 링크에도 작은 링크형 버튼과 같은 라벨을 표시합니다. | 전체 |
+| `View.keyboardDismissButton(isPresented:dismiss:)` | 키보드 오른쪽 위에 닫기 버튼을 배치합니다. | iOS |
 | `NumberAnimationTextView` | 숫자 변경 애니메이션을 제공하며 구버전 OS에서는 일반 텍스트로 표시합니다. | 전체 |
 | `View.shake(amount:)` | 값이 애니메이션되는 동안 뷰를 좌우로 흔듭니다. | 전체 |
 | `View.textStyle(...)` | 패키지 폰트, 크기, 색상 및 정렬을 한 번에 적용합니다. | 전체 |
@@ -44,6 +47,44 @@ Form {
 .indicator(isLoading: viewModel.isLoading)
 .keyboardAdaptive()
 .contentMaxWidth()
+```
+
+### 글래스 버튼과 키보드 닫기
+
+`CommonGlassButton` 기본형은 시스템 글래스 버튼 스타일을 사용합니다. `.compactLink`는 텍스트에 가로 8pt, 세로 4pt 여백을 둔 캡슐에 글래스 효과를 적용합니다. 두 형태 모두 `isLoading`이 참이면 버튼 크기를 유지하면서 진행 표시로 전환하고 탭을 차단합니다. VoiceOver는 이 상태를 ‘처리 중’으로 읽습니다. 입력 조건에 따른 비활성화는 SwiftUI의 `.disabled(_:)`로 지정합니다. 기본형의 글래스는 시스템 눌림 효과를 사용합니다. 작은 링크형과 대체 캡슐은 탭하는 동안 살짝 작아지며, ‘동작 줄이기’가 켜진 경우 투명도만 바뀝니다.
+
+```swift
+CommonGlassButton("저장", isLoading: isSaving) { save() }
+    .disabled(!canSave)
+
+CommonGlassButton("비밀번호 찾기", style: .compactLink) { showsPasswordReset = true }
+
+NavigationLink(destination: SignUpView()) {
+    CommonGlassLinkButtonLabel("회원가입")
+}
+.buttonStyle(.plain)
+```
+
+Xcode 26 이상으로 빌드하면 iOS·macOS·watchOS 26 이상에서 Liquid Glass를 사용합니다. 이전 OS 또는 이전 SDK에서는 기본형은 반투명 캡슐, 작은 링크형은 밑줄 텍스트로 표시합니다. watchOS 8·9의 기본형은 반투명 단색 캡슐을 사용합니다.
+
+iOS에서는 화면이나 시트의 남는 공간을 채우는 컨테이너에 닫기 동작을 한 번 연결합니다. 여러 입력란이 같은 포커스 상태를 공유하면 현재 입력란의 포커스를 해제합니다. 키보드의 표시 위치에 맞춰 닫기 버튼이 나타나며, 하드웨어 키보드만 사용하는 경우처럼 소프트웨어 키보드 영역이 없으면 숨깁니다.
+
+```swift
+struct AccountForm: View {
+    private enum Field { case email, password }
+
+    @State private var email = ""
+    @State private var password = ""
+    @FocusState private var field: Field?
+
+    var body: some View {
+        Form {
+            TextField("이메일", text: $email).focused($field, equals: .email)
+            SecureField("비밀번호", text: $password).focused($field, equals: .password)
+        }
+        .keyboardDismissButton(isPresented: field != nil) { field = nil }
+    }
+}
 ```
 
 ## 공용 색상표
