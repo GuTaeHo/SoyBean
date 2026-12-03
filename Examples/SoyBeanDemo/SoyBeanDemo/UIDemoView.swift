@@ -35,6 +35,21 @@ struct UIDemoView: View {
                 }
             }
 
+            CommonDemoCard("UIKit") {
+                CommonDemoLink("제약·스택·뷰 확장", symbol: "square.stack.3d.up") {
+                    UIKitDemoScreen(title: "제약·스택·뷰 확장") { UIKitLayoutDemoViewController() }
+                }
+                CommonDemoLink("기준선·부등호 제약·ToastView", symbol: "ruler") {
+                    UIKitDemoScreen(title: "기준선·부등호·ToastView") { UIKitAnchorDemoViewController() }
+                }
+                CommonDemoLink("입력·Combine Publisher", symbol: "text.cursor") {
+                    UIKitDemoScreen(title: "입력·Combine") { UIKitInputDemoViewController() }
+                }
+                CommonDemoLink("목록·nib 등록·자식 화면", symbol: "list.bullet") {
+                    UIKitDemoScreen(title: "목록·스크롤") { UIKitListDemoViewController() }
+                }
+            }
+
             CommonDemoCard("번들 폰트") {
                 LabeledValueRow(title: "등록한 폰트", value: "\(registeredFontCount) / \(FontType.allCases.count)")
             }

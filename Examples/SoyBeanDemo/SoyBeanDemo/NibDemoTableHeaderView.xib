@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view contentMode="scaleToFill" id="thv-ab-001" customClass="NibDemoTableHeaderView" customModule="SoyBeanDemo" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="320" height="36"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <subviews>
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="nib" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="thl-ab-001">
+                    <rect key="frame" x="16" y="8" width="288" height="20"/>
+                    <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                    <color key="textColor" red="0.55" green="0.27" blue="0.85" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    <nil key="highlightedColor"/>
+                </label>
+            </subviews>
+            <constraints>
+                <constraint firstItem="thl-ab-001" firstAttribute="leading" secondItem="thv-ab-001" secondAttribute="leading" constant="16" id="tha-c0-xyz"/>
+                <constraint firstItem="thv-ab-001" firstAttribute="trailing" secondItem="thl-ab-001" secondAttribute="trailing" constant="16" id="tha-c1-xyz"/>
+                <constraint firstItem="thl-ab-001" firstAttribute="top" secondItem="thv-ab-001" secondAttribute="top" constant="8" id="tha-c2-xyz"/>
+                <constraint firstItem="thv-ab-001" firstAttribute="bottom" secondItem="thl-ab-001" secondAttribute="bottom" constant="8" id="tha-c3-xyz"/>
+            </constraints>
+            <connections>
+                <outlet property="titleLabel" destination="thl-ab-001" id="tho-ab-001"/>
+            </connections>
+        </view>
+    </objects>
+</document>

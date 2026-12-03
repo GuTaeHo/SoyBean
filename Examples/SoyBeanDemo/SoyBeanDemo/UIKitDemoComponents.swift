@@ -1,0 +1,157 @@
+import Combine
+import SoyBean
+import UIKit
+
+/// UIKit 데모 화면이 공통으로 사용하는 간격과 구성 요소를 만든다.
+enum UIKitDemo {
+    static let screenInset: CGFloat = 16
+    static let sectionSpacing: CGFloat = 16
+    static let itemSpacing: CGFloat = 8
+    static let cornerRadius: CGFloat = 12
+    /// SwiftUI 데모의 `contentMaxWidth()` 기본값과 같은 최대 콘텐츠 너비다.
+    static let maxContentWidth: CGFloat = 744
+
+    /// 제목·설명·내용을 세로로 배치한 섹션을 만든다.
+    static func makeSection(title: String, footer: String? = nil, content: [UIView]) -> UIStackView {
+        let titleLabel = UILabel().then {
+            $0.text = title
+            $0.font = .preferredFont(forTextStyle: .headline)
+            $0.numberOfLines = 0
+        }
+        let items = content.map { view -> UIView in
+            if let button = view as? UIButton { return makeButtonRow([button]) }
+
+            return view
+        }
+        let stack = UIStackView(
+            axis: .vertical,
+            spacing: itemSpacing,
+            padding: NSDirectionalEdgeInsets(all: screenInset),
+            subviews: [titleLabel] + items
+        )
+        stack.backgroundColor = .secondarySystemGroupedBackground
+        stack.layer.cornerRadius = cornerRadius
+        stack.layer.cornerCurve = .continuous
+
+        if let footer { stack.addArrangedSubview(makeCaption(footer)) }
+
+        return stack
+    }
+
+    /// 보조 설명 라벨을 만든다.
+    static func makeCaption(_ text: String) -> UILabel {
+        UILabel().then {
+            $0.text = text
+            $0.font = .preferredFont(forTextStyle: .footnote)
+            $0.textColor = .secondaryLabel
+            $0.numberOfLines = 0
+        }
+    }
+
+    /// 시스템 글래스 버튼을 만들고 이전 버전에서는 반투명 캡슐을 표시한다.
+    static func makeButton(_ title: String) -> UIButton {
+        var configuration: UIButton.Configuration
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) {
+            configuration = .glass()
+        } else {
+            configuration = materialButtonConfiguration()
+        }
+        #else
+        configuration = materialButtonConfiguration()
+        #endif
+
+        configuration.baseForegroundColor = .label
+        configuration.title = title
+        configuration.cornerStyle = .capsule
+        configuration.buttonSize = .small
+        return DemoActionButton(configuration: configuration)
+    }
+
+    private static func materialButtonConfiguration() -> UIButton.Configuration {
+        var configuration = UIButton.Configuration.plain()
+        configuration.background.visualEffect = UIBlurEffect(style: .systemThinMaterial)
+        configuration.background.strokeColor = .separator
+        configuration.background.strokeWidth = 1
+        return configuration
+    }
+
+    /// 버튼을 제목 너비로 오른쪽에 모아 배치한다.
+    static func makeButtonRow(_ buttons: [UIButton]) -> UIStackView {
+        let row = UIStackView(axis: .horizontal, spacing: itemSpacing, alignment: .center, subviews: buttons)
+        row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        return UIStackView(axis: .vertical, alignment: .trailing, subviews: [row])
+    }
+
+    /// 선택 위치를 지정한 분할 컨트롤을 만든다.
+    static func makeSegmentedControl(_ items: [String], selectedIndex: Int = 0) -> UISegmentedControl {
+        UISegmentedControl(items: items).then {
+            $0.selectedSegmentIndex = selectedIndex
+        }
+    }
+
+    /// 제목과 컨트롤을 가로로 배치한 행을 만든다.
+    static func makeLabeledRow(_ title: String, control: UIView) -> UIStackView {
+        let label = UILabel().then {
+            $0.text = title
+            $0.font = .preferredFont(forTextStyle: .subheadline)
+            $0.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        }
+        return UIStackView(axis: .horizontal, spacing: itemSpacing, alignment: .center, subviews: [label, control])
+    }
+}
+
+/// 캡슐 모양을 유지하면서 작은 UIKit 버튼의 터치 범위를 확보한다.
+private final class DemoActionButton: UIButton {
+    override var intrinsicContentSize: CGSize {
+        let size = super.intrinsicContentSize
+        return CGSize(width: max(44, size.width), height: size.height)
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        let inset = min(0, (bounds.height - 44) / 2)
+        return bounds.insetBy(dx: 0, dy: inset).contains(point)
+    }
+}
+
+/// 세로 스크롤 안에 섹션을 쌓는 UIKit 데모 화면의 기반이다.
+class UIKitDemoScrollViewController: UIViewController, CancellableBag {
+    var cancellables = Set<AnyCancellable>()
+
+    let scrollView = UIScrollView().then {
+        $0.alwaysBounceVertical = true
+        $0.keyboardDismissMode = .interactive
+    }
+
+    let contentStack = UIStackView(
+        axis: .vertical,
+        spacing: UIKitDemo.sectionSpacing,
+        padding: NSDirectionalEdgeInsets(all: UIKitDemo.screenInset)
+    )
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        view.backgroundColor = .systemGroupedBackground
+        view.tintColor = .label
+        view.addSubviews(scrollView)
+        scrollView.addSubview(contentStack)
+        scrollView.snp.makeConstraints {
+            $0.top.equalTo(view.safeAreaLayoutGuide.topAnchor)
+            $0.leading.equalToSuperview()
+            $0.trailing.equalToSuperview()
+            // 키보드가 올라오면 스크롤 영역을 키보드 위로 줄인다.
+            $0.bottom.equalTo(view.keyboardLayoutGuide.topAnchor)
+        }
+        // 가로 스크롤을 막고, iPad처럼 넓은 화면에서는 콘텐츠를 최대 너비로 제한해 가운데 정렬한다.
+        scrollView.contentLayoutGuide.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor).isActive = true
+        contentStack.snp.makeConstraints {
+            $0.top.equalTo(scrollView.contentLayoutGuide.topAnchor)
+            $0.bottom.equalTo(scrollView.contentLayoutGuide.bottomAnchor)
+            $0.centerX.equalTo(scrollView.contentLayoutGuide.centerXAnchor)
+            $0.width.lessThanOrEqualTo(UIKitDemo.maxContentWidth)
+            $0.width.lessThanOrEqualTo(scrollView.frameLayoutGuide.widthAnchor, multiplier: 1)
+            $0.width.equalTo(scrollView.frameLayoutGuide.widthAnchor, multiplier: 1).priority(999)
+        }
+    }
+}

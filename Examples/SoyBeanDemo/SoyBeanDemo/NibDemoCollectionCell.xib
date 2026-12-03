@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="ccl-ab-001" customClass="NibDemoCollectionCell" customModule="SoyBeanDemo" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="56" height="56"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ccv-ab-001">
+                <rect key="frame" x="0.0" y="0.0" width="56" height="56"/>
+                <autoresizingMask key="autoresizingMask"/>
+                <subviews>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="nib" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="cll-ab-001">
+                        <rect key="frame" x="0.0" y="0.0" width="56" height="56"/>
+                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <nil key="highlightedColor"/>
+                    </label>
+                </subviews>
+                <color key="backgroundColor" red="0.55" green="0.27" blue="0.85" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                <constraints>
+                    <constraint firstItem="cll-ab-001" firstAttribute="leading" secondItem="ccv-ab-001" secondAttribute="leading" id="cca-c0-xyz"/>
+                    <constraint firstItem="ccv-ab-001" firstAttribute="trailing" secondItem="cll-ab-001" secondAttribute="trailing" id="cca-c1-xyz"/>
+                    <constraint firstItem="cll-ab-001" firstAttribute="top" secondItem="ccv-ab-001" secondAttribute="top" id="cca-c2-xyz"/>
+                    <constraint firstItem="ccv-ab-001" firstAttribute="bottom" secondItem="cll-ab-001" secondAttribute="bottom" id="cca-c3-xyz"/>
+                </constraints>
+            </collectionViewCellContentView>
+            <connections>
+                <outlet property="numberLabel" destination="cll-ab-001" id="cco-ab-001"/>
+            </connections>
+        </collectionViewCell>
+    </objects>
+</document>
