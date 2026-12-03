@@ -218,22 +218,12 @@ struct CommonDemoActionBar: View {
     var body: some View {
         CommonDemoActions {
             if let dismissKeyboard {
-                button("닫기", action: dismissKeyboard)
+                Button("닫기", action: dismissKeyboard)
             }
-            button(title, action: action)
+            Button(title, action: action)
         }
         .padding(.horizontal, 16)
         .contentMaxWidth(maxWidth)
-    }
-
-    private func button(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .padding(.horizontal, 12)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
     }
 }
 

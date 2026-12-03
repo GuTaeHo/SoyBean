@@ -221,12 +221,23 @@ private struct InputDemoView: View {
                         Text("입력")
                             .font(.headline)
                             .accessibilityAddTraits(.isHeader)
-                        Button {
-                            input = sample
-                            secondInput = secondSample
-                            result = nil
-                        } label: {
-                            Label("예문 복원", systemImage: "arrow.clockwise")
+                        HStack(spacing: 8) {
+                            Button {
+                                input = sample
+                                secondInput = secondSample
+                                result = nil
+                            } label: {
+                                Label("예문 복원", systemImage: "arrow.clockwise")
+                            }
+
+                            Button {
+                                focusedField = nil
+                                do { result = try run(input, secondInput) }
+                                catch { result = error.localizedDescription }
+                                runCount += 1
+                            } label: {
+                                Label("실행", systemImage: "play.fill")
+                            }
                         }
                         .labelStyle(.iconOnly)
                         .demoGlassAction()
@@ -238,17 +249,6 @@ private struct InputDemoView: View {
                         Text(secondLabel).font(.subheadline)
                         CommonDemoTextField(secondLabel, text: $secondInput, field: .secondary, focus: $focusedField)
                     }
-
-                    Button {
-                        focusedField = nil
-                        do { result = try run(input, secondInput) }
-                        catch { result = error.localizedDescription }
-                        runCount += 1
-                    } label: {
-                        Label("실행", systemImage: "play.fill")
-                    }
-                    .labelStyle(.iconOnly)
-                    .demoGlassAction()
                 }
 
                 if let result {

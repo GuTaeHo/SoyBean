@@ -23,36 +23,37 @@ struct ValidationFormDemoView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Metrics.fieldSpacing) {
-                        CommonDemoCard("입력") {
-                            ForEach(FormField.allCases) { field in
-                                fieldView(field)
-                            }
-                        }
-                        CommonDemoCard {
-                            DisclosureGroup("레이아웃·키보드 옵션") {
-                                optionsView.padding(.top, 8)
-                            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metrics.fieldSpacing) {
+                    CommonDemoCard("입력") {
+                        ForEach(FormField.allCases) { field in
+                            fieldView(field)
                         }
                     }
-                    .padding()
-                    .contentMaxWidth(maxWidth)
+                    CommonDemoCard {
+                        DisclosureGroup("레이아웃·키보드 옵션") {
+                            optionsView.padding(.top, 8)
+                        }
+                    }
                 }
-                .scrollsToValidationField($feedback.scrollTarget, proxy: proxy)
-
-                if let resultMessage {
-                    Text(resultMessage)
-                        .font(.footnote)
-                        .padding(.top, 8)
+                .padding()
+                .contentMaxWidth(maxWidth)
+            }
+            .scrollsToValidationField($feedback.scrollTarget, proxy: proxy)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    if let resultMessage {
+                        Text(resultMessage)
+                            .font(.footnote)
+                            .padding(.top, 8)
+                    }
+                    CommonDemoActionBar(
+                        title: "제출",
+                        dismissKeyboard: focusedField == nil ? nil : { focusedField = nil },
+                        maxWidth: maxWidth,
+                        action: submit
+                    )
                 }
-                CommonDemoActionBar(
-                    title: "제출",
-                    dismissKeyboard: focusedField == nil ? nil : { focusedField = nil },
-                    maxWidth: maxWidth,
-                    action: submit
-                )
             }
             .modifier(KeyboardAdaptiveOption(
                 isEnabled: usesKeyboardAdaptive,
