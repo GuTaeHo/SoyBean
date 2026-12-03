@@ -14,3 +14,11 @@ struct TextViewModifier: ViewModifier {
             .multilineTextAlignment(alignment)
     }
 }
+
+#if DEBUG
+#Preview("텍스트 스타일") {
+    Text("SoyBean\n텍스트 스타일")
+        .textStyle(fontType: .pretendardBold, fontSize: 24, color: .primary, alignment: .center)
+        .loadCustomFontsForXcodePreviews()
+}
+#endif

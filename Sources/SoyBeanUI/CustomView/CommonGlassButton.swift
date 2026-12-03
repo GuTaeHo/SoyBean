@@ -171,3 +171,21 @@ private struct GlassPressStyle: ButtonStyle {
             .animation(reducesMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
+
+#if DEBUG
+#Preview("글래스 버튼") {
+    VStack {
+        CommonGlassButton("확인") {}
+        CommonGlassButton("저장 중", isLoading: true) {}
+        CommonGlassButton("비활성") {}
+            .disabled(true)
+        CommonGlassButton("자세히 보기", style: .compactLink) {}
+    }
+    .padding()
+}
+
+#Preview("글래스 링크 라벨") {
+    CommonGlassLinkButtonLabel("전체 보기")
+        .padding()
+}
+#endif

@@ -32,3 +32,16 @@ public extension View {
     }
 }
 #endif
+
+#if DEBUG && (os(iOS) || os(macOS))
+#Preview("콘텐츠 최대 너비") {
+    Text("가운데 정렬된 콘텐츠")
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(.thinMaterial)
+        .contentMaxWidth(240)
+        #if os(iOS)
+        .environment(\.horizontalSizeClass, .regular)
+        #endif
+}
+#endif

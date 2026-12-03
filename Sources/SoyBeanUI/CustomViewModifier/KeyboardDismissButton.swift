@@ -124,4 +124,24 @@ private final class KeyboardTrackingView: UIView {
         return CGPoint(x: right, y: top)
     }
 }
+
+#if DEBUG
+private struct KeyboardDismissPreview: View {
+    @State private var text = ""
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        TextField("여기를 눌러 키보드 열기", text: $text)
+            .textFieldStyle(.roundedBorder)
+            .focused($isFocused)
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .keyboardDismissButton(isPresented: isFocused) { isFocused = false }
+    }
+}
+
+#Preview("키보드 닫기") {
+    KeyboardDismissPreview()
+}
+#endif
 #endif

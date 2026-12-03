@@ -28,7 +28,23 @@ public struct NumberAnimationTextView: View {
     }
 }
 
-#Preview {
-    NumberAnimationTextView(font: .custom(.IBMPlexThin, size: 30),
-                            number: 1000)
+#if DEBUG
+private struct NumberAnimationPreview: View {
+    @State private var number = 1000
+
+    var body: some View {
+        VStack {
+            NumberAnimationTextView(font: .custom(.IBMPlexThin, size: 30), number: number)
+            Button("숫자 증가") {
+                withAnimation { number += 1 }
+            }
+        }
+        .padding()
+        .loadCustomFontsForXcodePreviews()
+    }
 }
+
+#Preview("숫자 전환") {
+    NumberAnimationPreview()
+}
+#endif

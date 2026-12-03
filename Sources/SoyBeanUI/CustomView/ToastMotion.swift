@@ -1,4 +1,7 @@
 #if os(iOS)
+#if DEBUG
+import SwiftUI
+#endif
 import UIKit
 
 /// 명시적으로 선택할 수 있는 iOS 토스트의 등장과 퇴장 효과입니다.
@@ -99,4 +102,29 @@ extension ToastMotion {
         return animation
     }
 }
+
+#if DEBUG
+@available(iOS 17, *)
+#Preview("토스트 모션") {
+    let controller = UIViewController()
+    let stack = UIStackView()
+    stack.axis = .vertical
+    stack.spacing = 16
+
+    for (title, motion) in [("위에서 내려오기", ToastMotion.dropFromTop), ("중앙에서 펼치기", .foldAtCenter)] {
+        let action = UIAction(title: title) { [weak controller] _ in
+            controller?.view.window?.sbShowToast(message: title, motion: motion)
+        }
+        stack.addArrangedSubview(UIButton(configuration: .tinted(), primaryAction: action))
+    }
+
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    controller.view.addSubview(stack)
+    NSLayoutConstraint.activate([
+        stack.centerXAnchor.constraint(equalTo: controller.view.centerXAnchor),
+        stack.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor),
+    ])
+    return controller
+}
+#endif
 #endif

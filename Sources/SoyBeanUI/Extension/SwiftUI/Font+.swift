@@ -52,3 +52,17 @@ public extension Font {
         }
     }
 }
+
+#if DEBUG
+#Preview("패키지 글꼴") {
+    List(FontType.allCases, id: \.self) { font in
+        VStack(alignment: .leading) {
+            Text(font.rawValue)
+                .font(.caption)
+            Text("다람쥐 헌 쳇바퀴에 타고파")
+                .font(.custom(font, size: 18))
+        }
+    }
+    .loadCustomFontsForXcodePreviews()
+}
+#endif

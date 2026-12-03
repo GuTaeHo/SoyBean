@@ -32,3 +32,17 @@ public extension View {
         .animation(.easeInOut, value: isLoading)
     }
 }
+
+#if DEBUG
+#Preview("로딩 표시") {
+    VStack {
+        Text("진행 표시")
+            .padding()
+            .indicator(isLoading: true)
+        Text("흐림 효과")
+            .padding()
+            .indicator(isLoading: true, indicatorType: .blurOnly)
+    }
+    .padding()
+}
+#endif

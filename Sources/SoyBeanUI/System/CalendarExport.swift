@@ -199,4 +199,15 @@ public extension View {
         modifier(CalendarExportModifier(manager: manager))
     }
 }
+
+#if DEBUG
+#Preview("캘린더 일정 편집") {
+    let start = Date()
+    CalendarEventEditor(
+        event: CalendarExportEvent(title: "예제 일정", startDate: start, endDate: start.addingTimeInterval(3600)),
+        eventStore: EKEventStore(),
+        completion: {}
+    )
+}
+#endif
 #endif

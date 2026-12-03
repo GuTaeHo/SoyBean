@@ -46,4 +46,25 @@ public extension View {
         )
     }
 }
+
+#if DEBUG
+private struct KeyboardAdaptivePreview: View {
+    @State private var text = ""
+
+    var body: some View {
+        VStack {
+            Spacer()
+            TextField("메시지 입력", text: $text)
+                .textFieldStyle(.roundedBorder)
+                .padding(.horizontal)
+        }
+        .keyboardAdaptive(16)
+        .ignoresSafeArea(.keyboard)
+    }
+}
+
+#Preview("키보드에 맞춘 하단 여백") {
+    KeyboardAdaptivePreview()
+}
+#endif
 #endif

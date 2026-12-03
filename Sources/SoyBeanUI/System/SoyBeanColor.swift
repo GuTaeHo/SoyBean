@@ -106,3 +106,20 @@ public enum SoyBeanColor: String, CaseIterable, Sendable {
     }
     #endif
 }
+
+#if DEBUG
+#Preview("공용 색상 · 라이트와 다크") {
+    List(SoyBeanColor.allCases, id: \.self) { color in
+        HStack {
+            Text(color.rawValue)
+            Spacer()
+            ForEach([ColorScheme.light, .dark], id: \.self) { scheme in
+                Circle()
+                    .fill(color.color(for: scheme))
+                    .overlay(Circle().stroke(Color.secondary))
+                    .frame(width: 24, height: 24)
+            }
+        }
+    }
+}
+#endif

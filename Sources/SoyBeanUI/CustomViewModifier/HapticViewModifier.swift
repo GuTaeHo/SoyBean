@@ -33,4 +33,28 @@ public extension View {
         modifier(ControlValueHapticModifier(value: value))
     }
 }
+
+#if DEBUG
+private struct HapticPreview: View {
+    @State private var isEnabled = false
+    @State private var showsAlert = false
+
+    var body: some View {
+        VStack {
+            Toggle("선택 햅틱", isOn: $isEnabled)
+                .controlValueHaptics(value: isEnabled)
+            Button("경고 표시") { showsAlert = true }
+                .alert("경고 햅틱", isPresented: $showsAlert) {
+                    Button("확인", role: .cancel) {}
+                }
+                .alertPresentationHaptics(isPresented: showsAlert)
+        }
+        .padding()
+    }
+}
+
+#Preview("컨트롤과 경고 햅틱") {
+    HapticPreview()
+}
+#endif
 #endif

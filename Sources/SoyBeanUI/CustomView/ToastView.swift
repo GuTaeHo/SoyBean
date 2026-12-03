@@ -1285,3 +1285,20 @@ public extension View {
     }
 }
 #endif
+
+#if DEBUG && (os(iOS) || os(macOS))
+@available(iOS 17, macOS 14, *)
+#Preview("일반 토스트", traits: .sizeThatFitsLayout) {
+    ToastView(message: "새로운 알림이 있어요.", type: .normal)
+}
+
+@available(iOS 17, macOS 14, *)
+#Preview("성공 토스트", traits: .sizeThatFitsLayout) {
+    ToastView(message: "저장했어요.", type: .positive)
+}
+
+@available(iOS 17, macOS 14, *)
+#Preview("오류 토스트", traits: .sizeThatFitsLayout) {
+    ToastView(message: "입력 내용을 확인해 주세요.", type: .negative)
+}
+#endif

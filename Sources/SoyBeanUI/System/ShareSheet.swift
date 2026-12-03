@@ -37,4 +37,19 @@ public extension View {
         }
     }
 }
+
+#if DEBUG
+private struct ShareSheetPreview: View {
+    @State private var isPresented = false
+
+    var body: some View {
+        Button("공유 시트 열기") { isPresented = true }
+            .shareSheet(isPresented: $isPresented, items: ["SoyBean 공유 예시"])
+    }
+}
+
+#Preview("공유 시트") {
+    ShareSheetPreview()
+}
+#endif
 #endif

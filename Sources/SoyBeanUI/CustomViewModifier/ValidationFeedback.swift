@@ -48,3 +48,31 @@ public extension View {
         }
     }
 }
+
+#if DEBUG
+private struct ValidationFeedbackPreview: View {
+    @State private var feedback = ValidationFeedback<String>()
+    private let field = "이름"
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack {
+                    Text("이름을 입력해 주세요.")
+                        .shake(amount: feedback.shakeTrigger(for: field).isMultiple(of: 2) ? 0 : 6)
+                        .validationFieldID(field)
+                    Button("검증 실패 표시") {
+                        withAnimation(.validationShake) { feedback.markFailure(field) }
+                    }
+                }
+                .padding()
+            }
+            .scrollsToValidationField($feedback.scrollTarget, proxy: proxy)
+        }
+    }
+}
+
+#Preview("입력 검증 피드백") {
+    ValidationFeedbackPreview()
+}
+#endif
