@@ -181,12 +181,21 @@ private struct DemoGlassButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let label = configuration.label
+        configuration.label
+            .foregroundColor(configuration.role == .destructive ? .red : .primary)
+            .modifier(DemoGlassCapsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+    }
+}
+
+/// 버튼과 메뉴 레이블에 공통 캡슐 배경과 터치 영역을 적용한다.
+struct DemoGlassCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        let label = content
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .foregroundColor(configuration.role == .destructive ? .red : .primary)
 
         Group {
             #if compiler(>=6.2)
@@ -203,7 +212,6 @@ private struct DemoGlassButtonStyle: ButtonStyle {
         }
         .frame(minWidth: 44, minHeight: 44)
         .contentShape(Rectangle())
-        .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
     }
 }
 

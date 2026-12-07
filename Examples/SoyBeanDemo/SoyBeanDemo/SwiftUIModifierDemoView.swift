@@ -77,17 +77,18 @@ private struct ShakeSection: View {
 
 // MARK: - 로딩 표시
 
-/// `indicator(isLoading:backgroundColor:tintColor:indicatorType:)`의 옵션을 비교한다.
+/// `indicator(isLoading:indicatorType:)`의 옵션을 비교한다.
 private struct IndicatorSection: View {
     private enum Metrics {
         static let loadingNanoseconds: UInt64 = 2_000_000_000
     }
 
+    private static let indicatorTypes: [ViewIndicatorType] = [
+        .roundLoading, .blurOnly, .topBar, .skeleton, .fadingDotsCapSule
+    ]
+
     @State private var isLoading = false
     @State private var indicatorType = ViewIndicatorType.roundLoading
-    @State private var backgroundColor = Color.white
-    @State private var tintColor = Color.blue
-    @State private var tapCount = 0
 
     var body: some View {
         CommonDemoCard("indicator", footer: "blurOnly는 진행 표시 없이 흐림과 입력 차단만 적용한다.") {
@@ -95,24 +96,14 @@ private struct IndicatorSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            VStack(spacing: 8) {
-                Text("탭 \(tapCount)회")
-                Button("로딩 중에는 누를 수 없음") { tapCount += 1 }
-                    .demoGlassAction()
-            }
-            .frame(maxWidth: .infinity, minHeight: 120)
-            .indicator(
-                isLoading: isLoading,
-                backgroundColor: backgroundColor,
-                tintColor: tintColor,
-                indicatorType: indicatorType
-            )
-            .overlay {
-                Rectangle()
-                    .strokeBorder(.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            ReadingListPreview()
+                .indicator(isLoading: isLoading, indicatorType: indicatorType)
+                .overlay {
+                    Rectangle()
+                        .strokeBorder(.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
 
             Button("2초 동안 로딩") {
                 Task { await loadBriefly() }
@@ -120,17 +111,25 @@ private struct IndicatorSection: View {
             .disabled(isLoading)
             .demoGlassAction()
 
-            Picker("유형", selection: $indicatorType) {
-                Text("기본 원형").tag(ViewIndicatorType.roundLoading)
-                Text("흐림만").tag(ViewIndicatorType.blurOnly)
-                Text("상단 진행선").tag(ViewIndicatorType.topBar)
-                Text("스켈레톤").tag(ViewIndicatorType.skeleton)
-                Text("중앙 캡슐").tag(ViewIndicatorType.fadingDotsCapSule)
+            HStack {
+                Text("로딩 종류")
+                Spacer()
+                Menu {
+                    Picker("로딩 종류", selection: $indicatorType) {
+                        ForEach(Self.indicatorTypes, id: \.self) { type in
+                            Text(type.demoTitle).tag(type)
+                        }
+                    }
+                } label: {
+                    Label(indicatorType.demoTitle, systemImage: "chevron.down")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .modifier(DemoGlassCapsule())
+                }
+                .accessibilityLabel("로딩 종류")
+                .accessibilityValue(indicatorType.demoTitle)
             }
-            .pickerStyle(.menu)
 
-            ColorPicker("배경색", selection: $backgroundColor)
-            ColorPicker("틴트색", selection: $tintColor)
             Toggle("로딩 중", isOn: $isLoading)
         }
     }
@@ -141,6 +140,77 @@ private struct IndicatorSection: View {
         defer { isLoading = false }
 
         try? await Task.sleep(nanoseconds: Metrics.loadingNanoseconds)
+    }
+}
+
+/// 읽기 목록의 문서 정보와 저장·상세 동작을 로딩 예제로 표시한다.
+private struct ReadingListPreview: View {
+    @State private var isSaved = false
+    @State private var isExpanded = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("읽기 목록", systemImage: "books.vertical")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 12) { documentDetails }
+            } else {
+                HStack(spacing: 12) { documentDetails }
+            }
+
+            if isExpanded {
+                Text("버튼에는 동작을 설명하는 이름을 붙이고, 글자가 커지면 썸네일과 본문을 세로로 배치합니다.")
+                    .font(.subheadline)
+            }
+
+            Divider()
+            HStack {
+                Button(isExpanded ? "요약 접기" : "요약 보기") { isExpanded.toggle() }
+                Spacer()
+                Button {
+                    isSaved.toggle()
+                } label: {
+                    Label(isSaved ? "저장됨" : "저장", systemImage: isSaved ? "bookmark.fill" : "bookmark")
+                }
+            }
+            .font(.subheadline)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var documentDetails: some View {
+        Image(systemName: "book.closed")
+            .font(.title)
+            .frame(width: 56, height: 68)
+            .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 4) {
+            Text("모바일 접근성 가이드")
+                .font(.headline)
+            Text("큰 글자와 화면 읽기 기능을 고려한 인터페이스 설계")
+                .font(.subheadline)
+            Text("디자인 팀 · 읽기 4분")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private extension ViewIndicatorType {
+    var demoTitle: String {
+        switch self {
+        case .roundLoading: return "기본 원형"
+        case .blurOnly: return "흐림만"
+        case .topBar: return "상단 진행선"
+        case .skeleton: return "스켈레톤"
+        case .fadingDotsCapSule: return "중앙 캡슐"
+        }
     }
 }
 
