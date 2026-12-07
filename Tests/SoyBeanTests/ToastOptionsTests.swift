@@ -47,6 +47,64 @@ final class ToastOptionsTests: XCTestCase {
 
     #if os(iOS)
     @MainActor
+    func testInfiniteToastsCycleInBothDirectionsAndSurviveRemoval() async throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let cards = (1...5).map { window.sbShowToast(message: "메시지 \($0)", motion: .foldAtCenter, duration: .infinity) }
+        let stack = try XCTUnwrap(cards.last?.infiniteStack)
+        let top = window.sbShowToast(message: "상단", motion: .dropFromTop, duration: .infinity)
+        let timed = window.sbShowToast(message: "자동 종료", motion: .foldAtCenter)
+        XCTAssertFalse(top.infiniteStack === stack)
+        XCTAssertNil(timed.infiniteStack)
+        XCTAssertEqual(stack.subviews.filter { !$0.isHidden }.count, 2)
+        XCTAssertEqual(cards.filter { !$0.isHidden }, [cards[4]])
+
+        XCTAssertTrue(stack.flip(up: true))
+        try await Task.sleep(nanoseconds: 650_000_000)
+        XCTAssertEqual(cards.filter { !$0.isHidden }, [cards[3]])
+        XCTAssertTrue(stack.flip(up: false))
+        try await Task.sleep(nanoseconds: 650_000_000)
+        XCTAssertEqual(cards.filter { !$0.isHidden }, [cards[4]])
+
+        let surface = try XCTUnwrap(cards[4].subviews.compactMap { $0 as? UIVisualEffectView }.first)
+        let close = try XCTUnwrap(surface.contentView.subviews.compactMap { $0 as? UIButton }.first)
+        // SwiftPM 테스트에는 UIApplication 호스트가 없어 버튼에 등록된 액션을 직접 호출한다.
+        let action = try XCTUnwrap(close.actions(forTarget: cards[4], forControlEvent: .touchUpInside)?.first)
+        _ = cards[4].perform(NSSelectorFromString(action))
+        try await Task.sleep(nanoseconds: 650_000_000)
+        XCTAssertNil(cards[4].superview)
+        XCTAssertEqual(cards.filter { $0.superview != nil && !$0.isHidden }, [cards[3]])
+        cards.prefix(3).forEach { $0.removeFromSuperview() }
+        XCTAssertFalse(stack.flip(up: true))
+        XCTAssertTrue(stack.subviews.allSatisfy(\.isHidden))
+        cards[3].removeFromSuperview()
+        XCTAssertNil(stack.superview)
+    }
+
+    @MainActor
+    func testHorizontalDismissRemovesOnlyTheFrontCardInEitherDirection() async throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let first = window.sbShowToast(message: "첫 카드", motion: .dropFromTop, duration: .infinity)
+        let second = window.sbShowToast(message: "둘째 카드", motion: .dropFromTop, duration: .infinity)
+        let stack = try XCTUnwrap(second.infiniteStack)
+
+        XCTAssertTrue(stack.dismissSideways(toRight: false))
+        try await Task.sleep(nanoseconds: 700_000_000)
+        XCTAssertNil(second.superview)
+        XCTAssertFalse(first.isHidden)
+        let swipes = first.gestureRecognizers?.compactMap { $0 as? UISwipeGestureRecognizer } ?? []
+        XCTAssertEqual(Set(swipes.filter(\.isEnabled).map { $0.direction.rawValue }),
+                       [UISwipeGestureRecognizer.Direction.left.rawValue, UISwipeGestureRecognizer.Direction.right.rawValue])
+        XCTAssertTrue(stack.dismissSideways(toRight: true))
+        try await Task.sleep(nanoseconds: 400_000_000)
+        XCTAssertNil(first.superview)
+        XCTAssertNil(stack.superview)
+    }
+
+    @MainActor
     func testTwoLineToastCentersCloseButton() throws {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
         let toast = window.sbShowToast(message: "저장할 수 없어요.\n다시 시도해 주세요.", motion: .foldAtCenter, duration: .infinity)

@@ -98,6 +98,27 @@ public final class ToastView: UIView {
     private var labelTrailingConstraint: NSLayoutConstraint?
     private var closeButton: UIButton?
     fileprivate var topPresenter: TopToastPresenter?
+    weak var infiniteStack: InfiniteToastStack?
+
+    func setSingleToastPanEnabled(_ enabled: Bool) {
+        topPresenter?.panGesture?.isEnabled = enabled
+    }
+
+    var stackCardColor: UIColor {
+        if let color = type.background { return color.uiColor }
+        return theme.usesLightAppearance(systemIsDark: traitCollection.userInterfaceStyle == .dark) ? .white : .darkGray
+    }
+
+    public override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        if superview == nil { infiniteStack?.remove(self) }
+    }
+
+    public override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
+        if direction == .up || direction == .down, infiniteStack?.flip(up: direction == .up) == true { return true }
+        return super.accessibilityScroll(direction)
+    }
+
 
     /// 일반 토스트의 본문과 닫기 버튼 색상을 지정합니다. `nil`이면 테마의 글자색을 사용합니다.
     public var textColor: UIColor? {
@@ -268,6 +289,8 @@ public final class ToastView: UIView {
     }
 
     @objc private func dismissManually() {
+        if infiniteStack?.dismissFront(self) == true { return }
+
         let action = dismissAction
         dismissAction = nil
         action?()
@@ -352,6 +375,9 @@ private func presentToast(
         .first(where: { $0.isKeyWindow }) else { return }
 
     let toast = ToastView(message: message, type: type, font: font, theme: theme)
+    defer {
+        if case .infinity = duration { InfiniteToastStack.attach(toast, in: window, atTop: isShowTop) }
+    }
     var widthConstraints = [
         toast.widthAnchor.constraint(
             lessThanOrEqualTo: window.safeAreaLayoutGuide.widthAnchor,
@@ -424,6 +450,9 @@ public extension UIWindow {
         type: ToastType = .normal, font: UIFont = ToastView.defaultFont, theme: ToastTheme = .system
     ) -> ToastView {
         let toast = ToastView(message: message, type: type, font: font, theme: theme)
+        defer {
+            if case .infinity = duration { InfiniteToastStack.attach(toast, in: self, atTop: motion == .dropFromTop) }
+        }
         let moves = !UIAccessibility.isReduceMotionEnabled && (motion == .foldAtCenter || isKeyWindow)
         let safeArea = safeAreaLayoutGuide
         let inset: CGFloat = moves ? ToastLayout.windowHorizontalInset : 24
@@ -513,6 +542,7 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
     private var topConstraint: NSLayoutConstraint?
     private var isDismissing = false
     private var hasArrived = false
+    fileprivate weak var panGesture: UIPanGestureRecognizer?
     private var dragStart: CGFloat = 0
 
     /// 토스트가 완전히 들어왔을 때의 top 상수
@@ -649,6 +679,7 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
 
         // 위로 스와이프 해제
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+        panGesture = pan
         pan.delegate = self
         toast.addGestureRecognizer(pan)
     }
@@ -708,6 +739,12 @@ fileprivate final class TopToastPresenter: NSObject, UIGestureRecognizerDelegate
         default:
             break
         }
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard duration == nil, let pan = panGesture, gestureRecognizer === pan else { return true }
+        let velocity = pan.velocity(in: pan.view)
+        return abs(velocity.y) > abs(velocity.x)
     }
 
     // 두 제스처가 동시에 인식되도록 허용
