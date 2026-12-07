@@ -33,8 +33,8 @@ final class ToastOptionsTests: XCTestCase {
 
     #if os(iOS) || os(macOS)
     private let feedbackColors: [(ToastType, [Int])] = [
-        (.positive, [0xB1, 0xD1, 0xC1]),
-        (.negative, [0xE8, 0xBD, 0xC0])
+        (.positive, [0x9B, 0xEC, 0xC4]),
+        (.negative, [0xFF, 0xBC, 0xC2])
     ]
 
     private func assertBackground(_ background: CGColor?, equals rgb: [Int]) throws {
