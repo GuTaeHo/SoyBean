@@ -47,6 +47,18 @@ final class ToastOptionsTests: XCTestCase {
 
     #if os(iOS)
     @MainActor
+    func testTwoLineToastCentersCloseButton() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let toast = window.sbShowToast(message: "저장할 수 없어요.\n다시 시도해 주세요.", motion: .foldAtCenter, duration: .infinity)
+        window.layoutIfNeeded()
+
+        let surface = try XCTUnwrap(toast.subviews.compactMap { $0 as? UIVisualEffectView }.first)
+        let button = try XCTUnwrap(surface.contentView.subviews.compactMap { $0 as? UIButton }.first)
+        XCTAssertGreaterThan(button.bounds.height, 0)
+        XCTAssertEqual(button.convert(button.bounds, to: toast).midY, toast.bounds.midY, accuracy: 0.5)
+    }
+
+    @MainActor
     func testNegativeToastShakesAfterEachEntranceMotion() async throws {
         try XCTSkipIf(UIAccessibility.isReduceMotionEnabled)
         let window = ToastTestKeyWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))

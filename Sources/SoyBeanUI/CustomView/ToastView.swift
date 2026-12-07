@@ -255,13 +255,11 @@ public final class ToastView: UIView {
         let textSurface = blurView.contentView
         textSurface.addSubview(button)
 
-        let font = label.font ?? Self.defaultFont
-        let firstLineCenterOffset = -(font.ascender + font.descender) / 2
         labelTrailingConstraint?.isActive = false
         NSLayoutConstraint.activate([
             button.widthAnchor.constraint(equalToConstant: ToastLayout.closeTargetSize),
             button.heightAnchor.constraint(equalTo: button.widthAnchor),
-            button.centerYAnchor.constraint(equalTo: label.firstBaselineAnchor, constant: firstLineCenterOffset),
+            button.centerYAnchor.constraint(equalTo: textSurface.centerYAnchor),
             button.topAnchor.constraint(greaterThanOrEqualTo: textSurface.topAnchor),
             button.bottomAnchor.constraint(lessThanOrEqualTo: textSurface.bottomAnchor),
             button.trailingAnchor.constraint(equalTo: textSurface.trailingAnchor, constant: -ToastLayout.closeTrailingInset),
@@ -1024,13 +1022,11 @@ public final class ToastView: NSView {
         button.translatesAutoresizingMaskIntoConstraints = false
         textSurface.addSubview(button)
 
-        let font = label.font ?? Self.defaultFont
-        let firstLineCenterOffset = -(font.ascender + font.descender) / 2
         labelTrailingConstraint?.isActive = false
         NSLayoutConstraint.activate([
             button.widthAnchor.constraint(equalToConstant: ToastLayout.closeTargetSize),
             button.heightAnchor.constraint(equalTo: button.widthAnchor),
-            button.centerYAnchor.constraint(equalTo: label.firstBaselineAnchor, constant: firstLineCenterOffset),
+            button.centerYAnchor.constraint(equalTo: textSurface.centerYAnchor),
             button.topAnchor.constraint(greaterThanOrEqualTo: textSurface.topAnchor),
             button.bottomAnchor.constraint(lessThanOrEqualTo: textSurface.bottomAnchor),
             button.trailingAnchor.constraint(equalTo: textSurface.trailingAnchor, constant: -ToastLayout.closeTrailingInset),
