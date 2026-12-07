@@ -252,7 +252,7 @@ view.sbShowToast(
 
 Toast는 iOS의 `UIView`·`UIViewController`·SwiftUI `View`와 macOS의 `NSView`·`NSViewController`·SwiftUI `View`에서 사용할 수 있습니다. `.negative` 타입에는 흔들림 효과가 적용됩니다. 햅틱은 iOS에서만 발생합니다. `font`를 생략하면 14pt Medium 시스템 폰트를 사용합니다.
 
-유형을 생략하면 일반(`.normal`) 토스트로 표시하며 별도 햅틱이나 흔들림이 없습니다. 긍정(`.positive`)은 파스텔 민트(`#B1D1C1`), 부정(`.negative`)은 파스텔 로즈(`#E8BDC0`) 배경에 검정 글자와 검정 닫기 아이콘을 사용합니다. 두 색상은 시스템 모드와 테마 설정에 관계없이 고정됩니다.
+유형을 생략하면 일반(`.normal`) 토스트로 표시하며 별도 햅틱이나 흔들림이 없습니다. 긍정(`.positive`)은 파스텔 민트(`#9BECC4`), 부정(`.negative`)은 파스텔 로즈(`#FFBCC2`) 배경에 검정 글자와 검정 닫기 아이콘을 사용합니다. 두 색상은 시스템 모드와 테마 설정에 관계없이 고정됩니다.
 
 `.short`는 3초, `.long`은 6초, `.custom(초)`는 지정한 시간 동안 표시합니다. `.infinity`는 토스트의 닫기 버튼을 누를 때까지 표시합니다. 일반 토스트의 테마는 `.light`·`.dark`로 고정할 수 있고, 기본값인 `.system`은 현재 화면과 반대 밝기의 블러를 적용합니다. 토스트 너비는 내용에 맞춰 조절되며 iPad에서는 최대 400pt입니다.
 

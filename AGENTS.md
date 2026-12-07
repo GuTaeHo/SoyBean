@@ -83,7 +83,7 @@ Use `#if os(iOS)`, `#elseif os(macOS)`, and availability checks to preserve thes
 
 ## Toast API Contract
 
-`ToastDuration` supports `.short` (3 seconds), `.long` (6 seconds), `.custom(seconds)`, and `.infinity`. `ToastType` defaults to `.normal`, which uses the selected theme and has no haptic or shake feedback. The `.positive` and `.negative` types use fixed pastel mint (#B1D1C1) and pastel rose (#E8BDC0) backgrounds with black text and close icons. For normal toasts, `ToastTheme` supports `.light`, `.dark`, and `.system` (default), which uses the opposite of the current appearance.
+`ToastDuration` supports `.short` (3 seconds), `.long` (6 seconds), `.custom(seconds)`, and `.infinity`. `ToastType` defaults to `.normal`, which uses the selected theme and has no haptic or shake feedback. The `.positive` and `.negative` types use fixed pastel mint (#9BECC4) and pastel rose (#FFBCC2) backgrounds with black text and close icons. For normal toasts, `ToastTheme` supports `.light`, `.dark`, and `.system` (default), which uses the opposite of the current appearance.
 
 The `sbShowToast(message:duration:isShowTop:type:font:theme:)` API is available from:
 
