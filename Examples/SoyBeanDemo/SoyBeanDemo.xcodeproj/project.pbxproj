@@ -11,7 +11,6 @@
 		1C4D0FFC36EC520AC412A7B0 /* SoyBean in Frameworks */ = {isa = PBXBuildFile; productRef = 034148787F6794DE84FD07CD /* SoyBean */; };
 		82BDC44818E56FFD39A02DDA /* SoyBeanDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */; };
 		CA97419BBD044DC298CACD21 /* CommonDemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */; };
-		894B444C35B14470AB332E83 /* CommonDemoTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */; };
 		E77827ABC4B1087D66ABEB09 /* UIKitAnchorDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B1DDD4AC944012E422208D /* UIKitAnchorDemoViewController.swift */; };
 		EC4DE04A748F0580B44FAC5F /* UIKitNibDemoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD85D1D346512F9FE7341038 /* UIKitNibDemoViews.swift */; };
 		21186F98AAF879407DB01EA3 /* UIKitListDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9014C1FAE775F1B186D4E5 /* UIKitListDemoViewController.swift */; };
@@ -39,7 +38,6 @@
 		C99616AE38C24F038A4266CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SoyBeanDemoApp.swift; sourceTree = "<group>"; };
 		EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommonDemoPage.swift; sourceTree = "<group>"; };
-		1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommonDemoTextField.swift; sourceTree = "<group>"; };
 		A6B1DDD4AC944012E422208D /* UIKitAnchorDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIKitAnchorDemoViewController.swift; sourceTree = "<group>"; };
 		AD85D1D346512F9FE7341038 /* UIKitNibDemoViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIKitNibDemoViews.swift; sourceTree = "<group>"; };
 		7A9014C1FAE775F1B186D4E5 /* UIKitListDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIKitListDemoViewController.swift; sourceTree = "<group>"; };
@@ -82,7 +80,6 @@
 				C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */,
 				C99616AE38C24F038A4266CA /* Assets.xcassets */,
 				EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */,
-				1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */,
 				A6B1DDD4AC944012E422208D /* UIKitAnchorDemoViewController.swift */,
 				473093EAAA39A33EEABFE084 /* NibDemoTableHeaderView.xib */,
 				78D78ABD03B8F06D6B8E3CAC /* NibDemoTableCell.xib */,
@@ -199,7 +196,6 @@
 			files = (
 				82BDC44818E56FFD39A02DDA /* SoyBeanDemoApp.swift in Sources */,
 				CA97419BBD044DC298CACD21 /* CommonDemoPage.swift in Sources */,
-				894B444C35B14470AB332E83 /* CommonDemoTextField.swift in Sources */,
 				E77827ABC4B1087D66ABEB09 /* UIKitAnchorDemoViewController.swift in Sources */,
 				EC4DE04A748F0580B44FAC5F /* UIKitNibDemoViews.swift in Sources */,
 				21186F98AAF879407DB01EA3 /* UIKitListDemoViewController.swift in Sources */,

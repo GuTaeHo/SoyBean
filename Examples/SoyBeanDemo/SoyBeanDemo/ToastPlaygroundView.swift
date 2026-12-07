@@ -24,7 +24,7 @@ struct ToastPlaygroundView: View {
     @State private var message = ToastSample.oneLine.text
     @State private var entryPoint = ToastEntryPoint.swiftUIView
     @State private var isShowTop = false
-    @State private var usesMotion = false
+    @State private var usesMotion = true
     @State private var motion = ToastMotion.dropFromTop
     @State private var type = ToastType.normal
     @State private var theme = ToastTheme.system
@@ -49,6 +49,8 @@ struct ToastPlaygroundView: View {
                 optionsView
                     .accessibilityAction(.escape) { showsOptions = false }
             }
+            .onChange(of: showsOptions) { if $0 { focusedEditor = nil } }
+            .demoSidebarButton("표시 옵션 변경") { showsOptions.toggle() }
             .navigationTitle("토스트")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -58,16 +60,19 @@ struct ToastPlaygroundView: View {
             messageSection
             CommonDemoCard("표시 옵션") {
                 LabeledValueRow(title: "호출 방식", value: usesMotion ? "UIWindow" : entryPoint.title)
-                LabeledValueRow(title: "위치 · 시간", value: "\(positionTitle) · \(durationTitle)")
-                Button {
-                    focusedEditor = nil
-                    showsOptions = true
-                } label: {
-                    Label("표시 옵션 변경", systemImage: "sidebar.right")
-                }
-                .demoGlassAction()
+                LabeledValueRow(title: "위치", value: positionTitle)
+                LabeledValueRow(title: "시간", value: durationTitle)
             }
 
+            CommonDemoCodeCard(code: usesMotion ? """
+                UIApplication.shared.currentWindow?.sbShowToast(
+                    message: message, motion: motion, duration: duration,
+                    type: type, font: font, theme: theme
+                )
+                """ : """
+                sbShowToast(message: message, duration: duration, isShowTop: isShowTop,
+                            type: type, font: font, theme: theme)
+                """)
             if usesMotion, lastWindowToast != nil {
                 Button("마지막 토스트 즉시 제거", role: .destructive) {
                     lastWindowToast?.removeFromSuperview()
@@ -79,11 +84,9 @@ struct ToastPlaygroundView: View {
             if let statusMessage { Text(statusMessage).foregroundColor(.secondary) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CommonDemoActionBar(
-                title: "토스트 표시",
-                dismissKeyboard: focusedEditor == nil ? nil : { focusedEditor = nil },
-                action: showToast
-            )
+            if focusedEditor != nil {
+                CommonDemoActionBar(title: "닫기") { focusedEditor = nil }
+            }
         }
     }
 
@@ -91,15 +94,7 @@ struct ToastPlaygroundView: View {
 
     private var optionsView: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("표시 옵션")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button("완료") { showsOptions = false }
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .padding(.horizontal, 16)
+            CommonDemoSidebarHeader(title: "표시 옵션") { showsOptions = false }
 
             Picker("옵션 분류", selection: $optionGroup) {
                 ForEach(OptionGroup.allCases, id: \.self) { group in
@@ -140,10 +135,20 @@ struct ToastPlaygroundView: View {
                 } label: {
                     Label("예문", systemImage: "chevron.down")
                         .labelStyle(.titleAndIcon)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .modifier(DemoGlassCapsule())
                 }
+                .fixedSize()
+                Button(action: showToast) {
+                    Label("토스트 표시", systemImage: "play.fill")
+                }
+                .labelStyle(.iconOnly)
+                .demoGlassAction()
+                .fixedSize()
             }
 
-            CommonDemoTextField("토스트 메시지", text: $message, kind: .multiline, field: true, focus: $focusedEditor)
+            CommonTextField("토스트 메시지", text: $message, kind: .multiline, field: true, focus: $focusedEditor)
         }
     }
 

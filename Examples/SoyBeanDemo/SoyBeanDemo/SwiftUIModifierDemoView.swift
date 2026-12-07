@@ -8,16 +8,37 @@ struct SwiftUIModifierDemoView: View {
         CommonDemoPage {
             CommonDemoListCard {
                 CommonDemoLink("흔들림", symbol: "waveform.path") {
-                    CommonDemoPage { ShakeSection() }.navigationTitle("흔들림")
+                    CommonDemoPage {
+                        ShakeSection()
+                        CommonDemoCodeCard(code: #"Text("흔들리는 대상").shake(amount: shakeAmount)"#)
+                    }
+                    .navigationTitle("흔들림")
                 }
                 CommonDemoLink("로딩 표시", symbol: "hourglass") {
-                    CommonDemoPage { IndicatorSection() }.navigationTitle("로딩 표시")
+                    CommonDemoPage {
+                        IndicatorSection()
+                        CommonDemoCodeCard(code: #"""
+                            content.indicator(isLoading: isLoading, indicatorType: indicatorType)
+                            """#)
+                    }
+                    .navigationTitle("로딩 표시")
                 }
                 CommonDemoLink("햅틱 유형", symbol: "hand.tap") {
-                    CommonDemoPage { HapticManagerSection() }.navigationTitle("햅틱 유형")
+                    CommonDemoPage {
+                        HapticManagerSection()
+                        CommonDemoCodeCard(code: #"HapticManager.shared.start(.impact(.medium))"#)
+                    }
+                    .navigationTitle("햅틱 유형")
                 }
                 CommonDemoLink("컨트롤 햅틱", symbol: "switch.2") {
-                    CommonDemoPage { HapticModifierSection() }.navigationTitle("컨트롤 햅틱")
+                    CommonDemoPage {
+                        HapticModifierSection()
+                        CommonDemoCodeCard(code: #"""
+                            Stepper("단계", value: $level, in: 1...5)
+                                .controlValueHaptics(value: level)
+                            """#)
+                    }
+                    .navigationTitle("컨트롤 햅틱")
                 }
             }
         }
@@ -40,20 +61,13 @@ private struct ShakeSection: View {
     @State private var shakeAmount = 0.0
 
     var body: some View {
-        CommonDemoCard("shake(amount:)", footer: "누를 때마다 같은 방향으로 시작해 좌우로 세 번 흔들립니다.") {
+        CommonDemoCard("shake(amount:)", footer: "누를 때마다 같은 방향으로 시작해 좌우로 세 번 흔들립니다.", runButton: .init(title: "흔들기", action: shake)) {
             Text("흔들리는 대상")
                 .padding(.vertical, 8)
                 .padding(.horizontal, 16)
                 .background(Capsule().fill(Color.red.opacity(0.15)))
                 .frame(maxWidth: .infinity)
                 .shake(amount: shakeAmount)
-
-            Button("흔들기") {
-                withAnimation(animation) {
-                    shakeAmount = shakeAmount == 0 ? targetAmount : 0
-                }
-            }
-            .demoGlassAction()
 
             Stepper(value: $targetAmount, in: Metrics.amountRange, step: 2) {
                 LabeledValueRow(title: "흔들림 값", value: "\(Int(targetAmount))")
@@ -67,6 +81,12 @@ private struct ShakeSection: View {
                 }
                 LabeledValueRow(title: "linear 시간", value: String(format: "%.2f초", duration))
             }
+        }
+    }
+
+    private func shake() {
+        withAnimation(animation) {
+            shakeAmount = shakeAmount == 0 ? targetAmount : 0
         }
     }
 
@@ -91,7 +111,9 @@ private struct IndicatorSection: View {
     @State private var indicatorType = ViewIndicatorType.roundLoading
 
     var body: some View {
-        CommonDemoCard("indicator", footer: "blurOnly는 진행 표시 없이 흐림과 입력 차단만 적용한다.") {
+        CommonDemoCard("indicator", footer: "blurOnly는 진행 표시 없이 흐림과 입력 차단만 적용한다.", runButton: .init(title: "2초 동안 로딩", isDisabled: isLoading) {
+            Task { await loadBriefly() }
+        }) {
             Text("로딩 표시 영역")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -104,12 +126,6 @@ private struct IndicatorSection: View {
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
-
-            Button("2초 동안 로딩") {
-                Task { await loadBriefly() }
-            }
-            .disabled(isLoading)
-            .demoGlassAction()
 
             HStack {
                 Text("로딩 종류")
@@ -236,7 +252,7 @@ private struct HapticManagerSection: View {
     ]
 
     var body: some View {
-        CommonDemoCard("HapticManager", footer: "햅틱은 실제 기기에서만 느낄 수 있다.") {
+        CommonDemoCard("HapticManager", footer: "햅틱은 실제 기기에서만 느낄 수 있다.", runButton: .init(title: "햅틱 실행", action: playHaptic)) {
             Picker("햅틱 유형", selection: $kind) {
                 ForEach(Kind.allCases, id: \.self) { kind in
                     Text(kind.rawValue).tag(kind)
@@ -250,14 +266,14 @@ private struct HapticManagerSection: View {
                 stylePicker("알림 종류", selection: $notification, items: notificationTypes)
             }
 
-            Button("햅틱 실행") {
-                switch kind {
-                case .impact: HapticManager.shared.start(.impact(impact))
-                case .notification: HapticManager.shared.start(.notification(notification))
-                case .selection: HapticManager.shared.start(.selection)
-                }
-            }
-            .demoGlassAction()
+        }
+    }
+
+    private func playHaptic() {
+        switch kind {
+        case .impact: HapticManager.shared.start(.impact(impact))
+        case .notification: HapticManager.shared.start(.notification(notification))
+        case .selection: HapticManager.shared.start(.selection)
         }
     }
 
@@ -288,21 +304,18 @@ private struct HapticModifierSection: View {
     @State private var isEnabled = true
 
     var body: some View {
-        CommonDemoCard("alertPresentationHaptics · controlValueHaptics", footer: "스테퍼와 토글 값이 변경될 때마다 선택 햅틱이 실행된다.") {
-            Button("경고 얼럿 표시") { isAlertPresented = true }
-                .demoGlassAction()
-                .alert("알림", isPresented: $isAlertPresented) {
-                    Button("확인", role: .cancel) { }
-                } message: {
-                    Text("얼럿이 표시될 때 경고 햅틱이 실행된다.")
-                }
-                .alertPresentationHaptics(isPresented: isAlertPresented)
-
+        CommonDemoCard("alertPresentationHaptics · controlValueHaptics", footer: "스테퍼와 토글 값이 변경될 때마다 선택 햅틱이 실행된다.", runButton: .init(title: "경고 얼럿 표시") { isAlertPresented = true }) {
             Stepper("단계 \(level)", value: $level, in: 1...5)
                 .controlValueHaptics(value: level)
 
             Toggle("토글", isOn: $isEnabled)
                 .controlValueHaptics(value: isEnabled)
         }
+        .alert("알림", isPresented: $isAlertPresented) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("얼럿이 표시될 때 경고 햅틱이 실행된다.")
+        }
+        .alertPresentationHaptics(isPresented: isAlertPresented)
     }
 }

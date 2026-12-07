@@ -40,7 +40,12 @@ final class UIKitInputDemoViewController: UIKitDemoScrollViewController {
             makeBarButtonSection(),
             makePublisherSection(),
             makeRefreshSection(),
-            makeHierarchySection()
+            makeHierarchySection(),
+            UIKitDemo.makeCodeSection(#"""
+                textField.textPublisher
+                    .sink { text in print(text ?? "") }
+                    .store(in: &cancellables)
+                """#)
         )
     }
 
@@ -182,7 +187,7 @@ final class UIKitInputDemoViewController: UIKitDemoScrollViewController {
 
                 self.tapCount += 1
                 let location = recognizer.location(in: recognizer.view)
-                self.appendEvent("tapPublisher \(self.tapCount)회 · (\(Int(location.x)), \(Int(location.y)))")
+                self.appendEvent("tapPublisher \(self.tapCount)회: (\(Int(location.x)), \(Int(location.y)))")
             }
             .store(in: &cancellables)
         UITapGestureRecognizer.GesturePublisher(recognizer: doubleTapRecognizer, view: tapArea)
@@ -231,7 +236,7 @@ final class UIKitInputDemoViewController: UIKitDemoScrollViewController {
         refreshControl.isRefreshingPublisher
             .sink { [weak self] isRefreshing in
                 let time = Date().formatted(date: .omitted, time: .standard)
-                self?.refreshStatusLabel.text = "isRefreshingPublisher: \(isRefreshing) · \(time)"
+                self?.refreshStatusLabel.text = "isRefreshingPublisher: \(isRefreshing)\n시각: \(time)"
             }
             .store(in: &cancellables)
         refreshControl.controlEventPublisher(for: .valueChanged)
@@ -260,7 +265,8 @@ final class UIKitInputDemoViewController: UIKitDemoScrollViewController {
 
         return UIKitDemo.makeSection(
             title: "UIApplication · UIWindow",
-            content: [hierarchyLabel, refreshButton]
+            runButton: refreshButton,
+            content: [hierarchyLabel]
         )
     }
 
@@ -283,20 +289,96 @@ final class UIKitInputDemoViewController: UIKitDemoScrollViewController {
 
 /// UIKit 입력 확장 데모에서도 모디라 입력란의 캡슐과 포커스 테두리를 사용한다.
 private final class DemoUIKitTextField: UITextField {
+    private enum Metrics {
+        static let leadingInset: CGFloat = 16
+        static let trailingInset: CGFloat = 12
+        static let spacing: CGFloat = 8
+        static let hiddenScale: CGFloat = 0.8
+        static let duration: TimeInterval = 0.2
+    }
+
+    private let clearButton = UIButton(type: .custom)
+    private var showsClearButton = false
+
+    override var text: String? {
+        didSet { updateClearButton() }
+    }
+
+    override var isEnabled: Bool {
+        didSet { updateClearButton() }
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
 
         font = .preferredFont(forTextStyle: .body)
         adjustsFontForContentSizeCategory = true
         backgroundColor = .systemBackground
-        leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 1))
-        leftViewMode = .always
-        clearButtonMode = .whileEditing
+        let symbol = UIImage(systemName: "xmark.circle.fill")
+        clearButton.setImage(symbol, for: .normal)
+        clearButton.setPreferredSymbolConfiguration(.init(textStyle: .body), forImageIn: .normal)
+        clearButton.tintColor = .secondaryLabel
+        clearButton.accessibilityLabel = "입력 내용 지우기"
+        clearButton.alpha = 0
+        clearButton.transform = CGAffineTransform(scaleX: Metrics.hiddenScale, y: Metrics.hiddenScale)
+        clearButton.addTarget(self, action: #selector(clearText), for: .touchUpInside)
+        clearButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(clearButton)
+        NSLayoutConstraint.activate([
+            clearButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Metrics.trailingInset),
+            clearButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            heightAnchor.constraint(equalToConstant: DemoMetrics.cornerRadius * 2),
+        ])
+        addTarget(self, action: #selector(updateClearButton), for: [.editingDidBegin, .editingChanged, .editingDidEnd])
         addTarget(self, action: #selector(updateBorder), for: [.editingDidBegin, .editingDidEnd])
-        heightAnchor.constraint(greaterThanOrEqualToConstant: DemoMetrics.cornerRadius * 2).isActive = true
     }
 
     required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    override func textRect(forBounds bounds: CGRect) -> CGRect {
+        let accessoryWidth = showsClearButton ? clearButton.intrinsicContentSize.width + Metrics.spacing : 0
+        let trailingInset = Metrics.trailingInset + accessoryWidth
+        let isRightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return bounds.inset(by: UIEdgeInsets(
+            top: 0,
+            left: isRightToLeft ? trailingInset : Metrics.leadingInset,
+            bottom: 0,
+            right: isRightToLeft ? Metrics.leadingInset : trailingInset
+        ))
+    }
+
+    override func editingRect(forBounds bounds: CGRect) -> CGRect {
+        textRect(forBounds: bounds)
+    }
+
+    override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+        textRect(forBounds: bounds)
+    }
+
+    @objc private func clearText() {
+        text = ""
+        sendActions(for: .editingChanged)
+    }
+
+    @objc private func updateClearButton() {
+        let shouldShow = isEnabled && isFirstResponder && !(text ?? "").isEmpty
+        guard showsClearButton != shouldShow else { return }
+
+        showsClearButton = shouldShow
+        clearButton.isUserInteractionEnabled = shouldShow
+        clearButton.accessibilityElementsHidden = !shouldShow
+        setNeedsLayout()
+        UIView.animate(
+            withDuration: Metrics.duration,
+            delay: 0,
+            options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction]
+        ) {
+            self.clearButton.alpha = shouldShow ? 1 : 0
+            let scale = shouldShow ? 1 : Metrics.hiddenScale
+            self.clearButton.transform = CGAffineTransform(scaleX: scale, y: scale)
+            self.layoutIfNeeded()
+        }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

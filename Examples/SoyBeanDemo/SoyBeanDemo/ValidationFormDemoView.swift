@@ -11,6 +11,7 @@ struct ValidationFormDemoView: View {
         static let maxWidthOptions: [CGFloat] = [320, 480, 744]
     }
 
+    @State private var showsOptions = false
     @State private var values: [FormField: String] = [:]
     @State private var invalidFields: Set<FormField> = []
     @State private var feedback = ValidationFeedback<FormField>()
@@ -25,16 +26,12 @@ struct ValidationFormDemoView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.fieldSpacing) {
-                    CommonDemoCard("입력") {
+                    CommonDemoCard("입력", runButton: .init(title: "제출", action: submit)) {
                         ForEach(FormField.allCases) { field in
                             fieldView(field)
                         }
                     }
-                    CommonDemoCard {
-                        DisclosureGroup("레이아웃·키보드 옵션") {
-                            optionsView.padding(.top, 8)
-                        }
-                    }
+                    CommonDemoCodeCard(code: #"form.scrollsToValidationField($feedback.scrollTarget, proxy: proxy)"#)
                 }
                 .padding()
                 .contentMaxWidth(maxWidth)
@@ -47,12 +44,9 @@ struct ValidationFormDemoView: View {
                             .font(.footnote)
                             .padding(.top, 8)
                     }
-                    CommonDemoActionBar(
-                        title: "제출",
-                        dismissKeyboard: focusedField == nil ? nil : { focusedField = nil },
-                        maxWidth: maxWidth,
-                        action: submit
-                    )
+                    if focusedField != nil {
+                        CommonDemoActionBar(title: "닫기", maxWidth: maxWidth) { focusedField = nil }
+                    }
                 }
             }
             .modifier(KeyboardAdaptiveOption(
@@ -62,6 +56,23 @@ struct ValidationFormDemoView: View {
             ))
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .sidebar(
+            isPresented: $showsOptions,
+            width: 360,
+            edge: .trailing,
+            background: Color(uiColor: .systemGroupedBackground)
+        ) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    CommonDemoSidebarHeader(title: "레이아웃·키보드 옵션") { showsOptions = false }
+                    optionsView.padding(16)
+                }
+            }
+            .sidebarScrollAxisLocked()
+            .accessibilityAction(.escape) { showsOptions = false }
+        }
+        .onChange(of: showsOptions) { if $0 { focusedField = nil } }
+        .demoSidebarButton("레이아웃·키보드 옵션") { showsOptions.toggle() }
         .navigationTitle("폼 검증")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -101,7 +112,7 @@ struct ValidationFormDemoView: View {
 
         return VStack(alignment: .leading, spacing: 4) {
             Text(field.title).font(.subheadline)
-            CommonDemoTextField(
+            CommonTextField(
                 field.placeholder,
                 text: binding(for: field),
                 kind: field.isSecure ? .password : .text,

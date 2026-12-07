@@ -51,7 +51,10 @@ final class UIKitAnchorDemoViewController: UIKitDemoScrollViewController {
         contentStack.addArrangedSubviews(
             makeBaselineSection(),
             makeRangeSection(),
-            makeToastViewSection()
+            makeToastViewSection(),
+            UIKitDemo.makeCodeSection(#"""
+                let toast = ToastView(message: "안내", theme: .dark)
+                """#)
         )
     }
 

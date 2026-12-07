@@ -73,7 +73,11 @@ final class UIKitListDemoViewController: UIKitDemoScrollViewController {
             makeTableSection(),
             makeGridSection(),
             makeCarouselSection(),
-            makeChildSection()
+            makeChildSection(),
+            UIKitDemo.makeCodeSection(#"""
+                tableView.registerCell(fromClass: UITableViewCell.self)
+                tableView.registerCell(fromNib: NibDemoTableCell.self)
+                """#)
         )
     }
 
@@ -118,11 +122,11 @@ final class UIKitListDemoViewController: UIKitDemoScrollViewController {
         case .code:
             tableView.registerCell(fromClass: UITableViewCell.self)
             tableView.registerHeaderFooterView(fromClass: UITableViewHeaderFooterView.self)
-            tableRegistrationLabel.text = "registerCell(fromClass:) · registerHeaderFooterView(fromClass:)"
+            tableRegistrationLabel.text = "registerCell(fromClass:)\nregisterHeaderFooterView(fromClass:)"
         case .nib:
             tableView.registerCell(fromNib: NibDemoTableCell.self)
             tableView.registerHeaderFooterNib(fromNib: NibDemoTableHeaderView.self)
-            tableRegistrationLabel.text = "registerCell(fromNib:) · registerHeaderFooterNib(fromNib:)"
+            tableRegistrationLabel.text = "registerCell(fromNib:)\nregisterHeaderFooterNib(fromNib:)"
         }
         tableSource = source
         tableView.reloadData()
@@ -167,11 +171,11 @@ final class UIKitListDemoViewController: UIKitDemoScrollViewController {
         case .code:
             gridView.registerCell(GridCell.self)
             gridView.registerSupplementaryView(GridHeaderView.self, ofKind: headerKind)
-            gridRegistrationLabel.text = "registerCell(_:) · registerSupplementaryView(_:ofKind:)"
+            gridRegistrationLabel.text = "registerCell(_:)\nregisterSupplementaryView(_:ofKind:)"
         case .nib:
             gridView.registerCellFromNib(NibDemoCollectionCell.self)
             gridView.registerSupplementaryViewFromNib(NibDemoCollectionHeaderView.self, ofKind: headerKind)
-            gridRegistrationLabel.text = "registerCellFromNib(_:) · registerSupplementaryViewFromNib(_:ofKind:)"
+            gridRegistrationLabel.text = "registerCellFromNib(_:)\nregisterSupplementaryViewFromNib(_:ofKind:)"
         }
         gridSource = source
         gridView.reloadData()

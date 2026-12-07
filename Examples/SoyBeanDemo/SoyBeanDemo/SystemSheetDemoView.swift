@@ -11,7 +11,10 @@ struct SystemSheetDemoView: View {
         CommonDemoPage {
             CommonDemoListCard {
                 CommonDemoLink("공유 시트", symbol: "square.and.arrow.up") {
-                    CommonDemoPage { ShareSection(request: $shareRequest) }
+                    CommonDemoPage {
+                        ShareSection(request: $shareRequest)
+                        CommonDemoCodeCard(code: #"ShareSheet(items: shareRequest.items, activities: shareRequest.activities)"#)
+                    }
                         .navigationTitle("공유 시트")
                         .shareSheet(
                             isPresented: $shareRequest.isModifierPresented,
@@ -23,7 +26,14 @@ struct SystemSheetDemoView: View {
                         }
                 }
                 CommonDemoLink("캘린더 내보내기", symbol: "calendar") {
-                    CommonDemoPage { CalendarExportSection(manager: calendarManager) }
+                    CommonDemoPage {
+                        CalendarExportSection(manager: calendarManager)
+                        CommonDemoCodeCard(code: #"""
+                            let event = CalendarExportEvent(title: title, notes: notes, location: location,
+                                                            startDate: startDate, endDate: endDate, isAllDay: isAllDay)
+                            manager.export(event)
+                            """#)
+                    }
                         .navigationTitle("캘린더 내보내기")
                         .calendarExport(using: calendarManager)
                 }
@@ -41,7 +51,7 @@ private struct ShareSection: View {
 
     var body: some View {
         CommonDemoCard("공유 시트", footer: "사용자 정의 활동은 공유 문구를 클립보드에 복사한다.") {
-            CommonDemoTextField("공유할 문구", text: $request.text)
+            CommonTextField("공유할 문구", text: $request.text)
             Toggle("URL 포함", isOn: $request.includesURL)
             Toggle("이미지 포함", isOn: $request.includesImage)
             Toggle("사용자 정의 활동 추가", isOn: $request.includesCustomActivity)
@@ -119,22 +129,21 @@ private struct CalendarExportSection: View {
     @State private var isAllDay = false
 
     var body: some View {
-        CommonDemoCard("캘린더 내보내기", footer: "종료가 시작보다 빠르면 시작 1시간 뒤로 보정한다. iOS 17 미만에서는 캘린더 접근 권한을 요청한다.") {
-            CommonDemoTextField("제목", text: $title)
-            CommonDemoTextField("메모 (선택)", text: $notes)
-            CommonDemoTextField("장소 (선택)", text: $location)
+        CommonDemoCard("캘린더 내보내기", footer: "종료가 시작보다 빠르면 시작 1시간 뒤로 보정한다. iOS 17 미만에서는 캘린더 접근 권한을 요청한다.", runButton: .init(title: "캘린더에 추가", isDisabled: title.trimmingCharacters(in: .whitespaces).isEmpty, action: exportEvent)) {
+            CommonTextField("제목", text: $title)
+            CommonTextField("메모 (선택)", text: $notes)
+            CommonTextField("장소 (선택)", text: $location)
             Toggle("종일", isOn: $isAllDay)
             DatePicker("시작", selection: $startDate, displayedComponents: dateComponents)
                 .datePickerStyle(.compact)
             DatePicker("종료", selection: $endDate, displayedComponents: dateComponents)
                 .datePickerStyle(.compact)
 
-            Button("캘린더에 추가") {
-                manager.export(event)
-            }
-            .demoGlassAction()
-            .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
         }
+    }
+
+    private func exportEvent() {
+        manager.export(event)
     }
 
     private var dateComponents: DatePickerComponents {

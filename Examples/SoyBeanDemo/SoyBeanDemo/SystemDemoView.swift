@@ -39,7 +39,7 @@ private struct DefaultsDemoView: View {
     var body: some View {
         CommonDemoPage {
             CommonDemoCard("저장소") {
-                CommonDemoTextField("저장할 값", text: $value)
+                CommonTextField("저장할 값", text: $value)
                 Picker("저장 형식", selection: $isPropertyList) {
                     Text("JSON").tag(false)
                     Text("Property List").tag(true)
@@ -58,8 +58,14 @@ private struct DefaultsDemoView: View {
                     Button(Action.save.rawValue) { execute(.save) }
                     Button(Action.load.rawValue) { execute(.load) }
                 }
-                if !result.isEmpty { Text(result).textSelection(.enabled) }
+                if !result.isEmpty {
+                    CommonDemoResultRow(result: DemoResult("결과", result)).textSelection(.enabled)
+                }
             }
+            CommonDemoCodeCard(code: #"""
+                try defaults.save(value, forKey: key)
+                let saved = try defaults.load(String.self, forKey: key)
+                """#)
         }
         .navigationTitle("UserDefaults")
         .toolbar {
@@ -103,7 +109,7 @@ private struct DefaultsDemoView: View {
             return try defaults.load(String.self, forKey: key) ?? "값 없음"
         case .migrate:
             DemoDefaults(standard: source).migrate(to: DemoDefaults(standard: target))
-            return source.object(forKey: key) == nil ? "이전할 값 없음" : "이전 완료 · 대상 저장소에서 조회하세요."
+            return source.object(forKey: key) == nil ? "이전할 값 없음" : "이전 완료: 대상 저장소에서 조회하세요."
         }
     }
 }
@@ -112,7 +118,7 @@ private struct KeychainDemoView: View {
     @State private var value = "테스트 값"
     @State private var slot = "A"
     @State private var group = ""
-    @State private var result = ""
+    @State private var result: [DemoResult] = []
     private let keychain = KeychainManager.shared
     private let prefix = "SoyBeanDemo.Keychain."
 
@@ -125,19 +131,27 @@ private struct KeychainDemoView: View {
                 }
                 .demoPickerStyle()
                 DisclosureGroup("공유 그룹") {
-                    CommonDemoTextField("그룹 ID (비워 두면 기본 그룹)", text: $group)
+                    CommonTextField("그룹 ID (비워 두면 기본 그룹)", text: $group)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
                 }
-                CommonDemoTextField("저장할 값", text: $value)
+                CommonTextField("저장할 값", text: $value)
                 CommonDemoActions {
                     Button("저장") { report(keychain.save(value, forKey: selectedKey, groupAt: accessGroup)) }
                     Button("조회") {
-                        result = keychain.load(String.self, forKey: selectedKey, groupAt: accessGroup) ?? "값 없음"
+                        let saved = keychain.load(String.self, forKey: selectedKey, groupAt: accessGroup)
+                        result = [DemoResult(selectedKey, saved ?? "값 없음")]
                     }
                 }
-                if !result.isEmpty { Text(result).textSelection(.enabled) }
+                ForEach(result.indices, id: \.self) { index in
+                    CommonDemoResultRow(result: result[index]).textSelection(.enabled)
+                }
             }
+            CommonDemoCodeCard(code: #"""
+                let keychain = KeychainManager.shared
+                keychain.save(value, forKey: selectedKey, groupAt: accessGroup)
+                let saved = keychain.load(String.self, forKey: selectedKey, groupAt: accessGroup)
+                """#)
         }
         .navigationTitle("Keychain")
         .toolbar {
@@ -164,11 +178,11 @@ private struct KeychainDemoView: View {
 
     private func loadAll() {
         let items = keychain.loadAll(groupAt: accessGroup).filter { $0.key.hasPrefix(prefix) }
-        let lines = items.keys.sorted().map { "\($0) · \(items[$0] ?? "")" }
-        result = lines.isEmpty ? "값 없음" : lines.joined(separator: "\n")
+        let rows = items.keys.sorted().map { DemoResult($0, items[$0] ?? "") }
+        result = rows.isEmpty ? [DemoResult(nil, "값 없음")] : rows
     }
 
-    private func report(_ success: Bool) { result = success ? "성공" : "실패" }
+    private func report(_ success: Bool) { result = [DemoResult(nil, success ? "성공" : "실패")] }
 }
 
 private struct ApplicationDemoView: View {
@@ -182,7 +196,7 @@ private struct ApplicationDemoView: View {
     var body: some View {
         CommonDemoPage {
             CommonDemoCard("클립보드") {
-                CommonDemoTextField("복사할 값", text: $text)
+                CommonTextField("복사할 값", text: $text)
                 CommonDemoActions {
                     Button("복사") {
                         AppUtil.clipboard = text
@@ -190,10 +204,12 @@ private struct ApplicationDemoView: View {
                     }
                     Button("읽기") { clipboardResult = AppUtil.clipboard ?? "문자열 없음" }
                 }
-                if !clipboardResult.isEmpty { Text(clipboardResult).textSelection(.enabled) }
+                if !clipboardResult.isEmpty {
+                    CommonDemoResultRow(result: DemoResult("클립보드", clipboardResult)).textSelection(.enabled)
+                }
             }
             CommonDemoCard("외부 앱") {
-                CommonDemoTextField("웹 주소", text: $url)
+                CommonTextField("웹 주소", text: $url)
                     .keyboardType(.URL)
                     .disableAutocorrection(true)
                 Button("Safari 열기") {
@@ -204,11 +220,11 @@ private struct ApplicationDemoView: View {
                     catch { externalResult = error.localizedDescription }
                 }
                 .demoGlassAction()
-                CommonDemoTextField("App Store 주소", text: $storeURL)
+                CommonTextField("App Store 주소", text: $storeURL)
                     .keyboardType(.URL)
                     .disableAutocorrection(true)
                 Button("App Store 열기") {
-                    externalResult = "열기 요청 · 이 환경에서 열 수 없으면 화면이 유지됩니다."
+                    externalResult = "열기 요청: 이 환경에서 열 수 없으면 화면이 유지됩니다."
                     AppUtil.openAppStore(appStoreUrl: storeURL) { externalResult = "App Store로 이동 요청" }
                 }
                 .demoGlassAction()
@@ -216,8 +232,14 @@ private struct ApplicationDemoView: View {
                     Button("앱 설정 열기") { AppUtil.openSettings() }
                     Button("데모 앱 종료", role: .destructive) { showsExit = true }
                 }
-                if !externalResult.isEmpty { Text(externalResult) }
+                if !externalResult.isEmpty {
+                    CommonDemoResultRow(result: DemoResult("실행 결과", externalResult))
+                }
             }
+            CommonDemoCodeCard(code: #"""
+                AppUtil.clipboard = text
+                try AppUtil.openSafari(url: url)
+                """#)
         }
         .autocapitalization(.none)
         .navigationTitle("클립보드와 외부 앱")
@@ -238,8 +260,8 @@ private struct AttachmentDemoView: View {
 
     var body: some View {
         CommonDemoPage {
-            CommonDemoCard("이미지 다운로드") {
-                CommonDemoTextField("이미지 HTTPS 주소", text: $address)
+            CommonDemoCard("이미지 다운로드", runButton: .init(title: "첨부 생성", isDisabled: downloader != nil, action: download)) {
+                CommonTextField("이미지 HTTPS 주소", text: $address)
                     .keyboardType(.URL)
                     .autocapitalization(.none)
                 HStack {
@@ -252,15 +274,15 @@ private struct AttachmentDemoView: View {
                 }
                 Stepper("제한 시간 · \(Int(timeout))초", value: $timeout, in: 1...30)
                 CommonDemoActions {
-                    Button("첨부 생성", action: download)
-                        .disabled(downloader != nil)
                     Button("취소") {
                         cancel()
                         result = "취소됨"
                     }
                     .disabled(downloader == nil)
                 }
-                if !result.isEmpty { Text(result).textSelection(.enabled) }
+                if !result.isEmpty {
+                    CommonDemoResultRow(result: DemoResult("결과", result)).textSelection(.enabled)
+                }
                 if let preview {
                     Image(uiImage: preview)
                         .resizable()
@@ -269,6 +291,12 @@ private struct AttachmentDemoView: View {
                         .accessibilityLabel("생성된 첨부 이미지")
                 }
             }
+            CommonDemoCodeCard(code: #"""
+                let downloader = NotificationAttachmentDownloader(
+                    maximumByteCount: byteLimit * 1024, timeout: timeout
+                )
+                downloader.attachment(for: url) { attachment in print(attachment as Any) }
+                """#)
         }
         .navigationTitle("알림 이미지 첨부")
         .onDisappear { cancel() }
@@ -289,7 +317,7 @@ private struct AttachmentDemoView: View {
                 guard downloader === request else { return }
                 downloader = nil
                 preview = image
-                result = attachment.map { "생성 완료 · \($0.type)" } ?? "실패 · 주소, 이미지 형식, 크기 제한을 확인하세요."
+                result = attachment.map { "생성 완료: \($0.type)" } ?? "실패: 주소, 이미지 형식, 크기 제한을 확인하세요."
             }
         }
     }

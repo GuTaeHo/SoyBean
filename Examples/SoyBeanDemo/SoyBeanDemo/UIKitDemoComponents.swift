@@ -12,12 +12,23 @@ enum UIKitDemo {
     static let maxContentWidth: CGFloat = 744
 
     /// 제목·설명·내용을 세로로 배치한 섹션을 만든다.
-    static func makeSection(title: String, footer: String? = nil, content: [UIView]) -> UIStackView {
+    static func makeSection(title: String, footer: String? = nil, runButton: UIButton? = nil, content: [UIView]) -> UIStackView {
         let titleLabel = UILabel().then {
             $0.text = title
             $0.font = .preferredFont(forTextStyle: .headline)
             $0.numberOfLines = 0
         }
+        let header: UIView
+        if let runButton {
+            runButton.accessibilityLabel = runButton.configuration?.title
+            runButton.configuration?.title = nil
+            runButton.configuration?.image = UIImage(systemName: "play.fill")
+            runButton.setContentHuggingPriority(.required, for: .horizontal)
+            header = UIStackView(axis: .horizontal, spacing: itemSpacing, alignment: .center, subviews: [titleLabel, runButton])
+        } else {
+            header = titleLabel
+        }
+
         let items = content.map { view -> UIView in
             if let button = view as? UIButton { return makeButtonRow([button]) }
 
@@ -27,7 +38,7 @@ enum UIKitDemo {
             axis: .vertical,
             spacing: itemSpacing,
             padding: NSDirectionalEdgeInsets(all: screenInset),
-            subviews: [titleLabel] + items
+            subviews: [header] + items
         )
         stack.backgroundColor = .secondarySystemGroupedBackground
         stack.layer.cornerRadius = DemoMetrics.cornerRadius
@@ -36,6 +47,16 @@ enum UIKitDemo {
         if let footer { stack.addArrangedSubview(makeCaption(footer)) }
 
         return stack
+    }
+
+    /// Swift 사용 예시를 글자 크기 설정에 맞춘 고정폭 텍스트로 표시한다.
+    static func makeCodeSection(_ code: String) -> UIView {
+        let label = makeCaption(code)
+        let font = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        label.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: font)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .label
+        return makeSection(title: "예시 코드", content: [label])
     }
 
     /// 보조 설명 라벨을 만든다.

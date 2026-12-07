@@ -24,7 +24,7 @@ struct EventDemoView: View {
     @State private var logLevel = "info"
     @State private var category = "Demo"
     @State private var customLevel = "notice"
-    @State private var logResult = ""
+    @State private var logResult: DemoResult?
 
     private let customLevels: [String: OSLogType] = [
         "debug": .debug, "info": .info, "notice": .default, "error": .error, "fault": .fault
@@ -40,21 +40,39 @@ struct EventDemoView: View {
             .demoPickerStyle()
 
             switch example {
-            case .limiter: limiterCard
-            case .stream: streamCard
-            case .console: consoleCard
+            case .limiter:
+                limiterCard
+                CommonDemoCodeCard(code: #"""
+                    limiter.execute(type: isDebounced ? .debounce : .throttle, duration: delay) {
+                        await MainActor.run { executions += 1 }
+                    }
+                    """#)
+            case .stream:
+                streamCard
+                CommonDemoCodeCard(code: #"""
+                    subject.main.sink(with: self) { owner, value in
+                        print(value)
+                    }.store(in: &cancellables)
+                    """#)
+            case .console:
+                consoleCard
+                CommonDemoCodeCard(code: #"""
+                    Log.info(message)
+                    Log.debug(message)
+                    Log.error(message)
+                    """#)
             }
         }
         .navigationTitle("이벤트와 로그")
         .onReceive(Publishers.keyboardHeightPublisher) { keyboardHeight = $0 }
         .onReceive(Publishers.keyboardInfoPublisher) { info in
-            animation = "\(info.duration)초 · 곡선 \(info.curve.rawValue >> 16)"
+            animation = "\(info.duration)초 (곡선: \(info.curve.rawValue >> 16))"
         }
         .onDisappear { Task { await limiter.cancel() } }
     }
 
     private var limiterCard: some View {
-        CommonDemoCard("연속 탭 제한", footer: "debounce는 연속 입력의 마지막 탭을, throttle은 첫 탭을 실행합니다.") {
+        CommonDemoCard("연속 탭 제한", footer: "debounce는 연속 입력의 마지막 탭을, throttle은 첫 탭을 실행합니다.", runButton: .init(title: "이벤트 보내기", action: sendEvent)) {
             Picker("방식", selection: $isDebounced) {
                 Text("debounce").tag(true)
                 Text("throttle").tag(false)
@@ -69,25 +87,30 @@ struct EventDemoView: View {
             }
             Stepper("간격 · \(delay, specifier: "%.1f")초", value: $delay, in: 0.5...5, step: 0.5)
             CommonDemoActions {
-                Button("이벤트 보내기") {
-                    attempts += 1
-                    let current = limiter
-                    current.execute(type: isDebounced ? .debounce : .throttle, duration: delay) {
-                        await MainActor.run {
-                            if current === limiter { executions += 1 }
-                        }
-                    }
-                }
                 Button("대기 취소") { Task { await limiter.cancel() } }
             }
-            Text("탭 \(attempts)회 · 실행 \(executions)회")
+            CommonDemoResultRow(result: DemoResult("탭", "\(attempts)회"))
+            CommonDemoResultRow(result: DemoResult("실행", "\(executions)회"))
+        }
+    }
+
+    private func sendEvent() {
+        attempts += 1
+        let current = limiter
+        current.execute(type: isDebounced ? .debounce : .throttle, duration: delay) {
+            await MainActor.run {
+                if current === limiter { executions += 1 }
+            }
         }
     }
 
     private var streamCard: some View {
         CommonDemoCard("Combine과 키보드") {
-            CommonDemoTextField("보낼 메시지", text: $message)
-            Text("키보드 높이 \(Int(keyboardHeight))pt · \(animation)")
+            CommonTextField("보낼 메시지", text: $message)
+            CommonDemoResultRow(result: DemoResult("키보드 높이", "\(Int(keyboardHeight))pt"))
+            if !animation.isEmpty {
+                CommonDemoResultRow(result: DemoResult("애니메이션", animation))
+            }
             CommonDemoActions {
                 // 구독 전에는 발행해도 수신되지 않으므로 구독 시작을 먼저 노출한다.
                 if stream.isSubscribed {
@@ -100,36 +123,36 @@ struct EventDemoView: View {
                     Button("구독 시작") { stream.subscribe() }
                 }
             }
-            Text(stream.last)
+            CommonDemoResultRow(result: stream.last)
         }
     }
 
     private var consoleCard: some View {
-        CommonDemoCard("디버그 콘솔") {
-            CommonDemoTextField("기록할 메시지", text: $message)
+        CommonDemoCard("디버그 콘솔", runButton: .init(title: "입력한 메시지 기록", action: recordMessage)) {
+            CommonTextField("기록할 메시지", text: $message)
             Picker("로그 수준", selection: $logLevel) {
                 ForEach(["info", "error", "debug", "custom"], id: \.self) { Text($0) }
             }
             .demoPickerStyle()
             if logLevel == "custom" {
-                CommonDemoTextField("카테고리", text: $category)
+                CommonTextField("카테고리", text: $category)
                 Picker("사용자 정의 수준", selection: $customLevel) {
                     ForEach(["debug", "info", "notice", "error", "fault"], id: \.self) { Text($0) }
                 }
                 .pickerStyle(.menu)
             }
-            Button("입력한 메시지 기록") {
-                switch logLevel {
-                case "info": Log.info(message)
-                case "error": Log.error(message)
-                case "debug": Log.debug(message)
-                default: Log.custom(category: category, level: customLevels[customLevel] ?? .default, message)
-                }
-                logResult = "\(logLevel) 호출 · \(message)"
-            }
-            .demoGlassAction()
-            if !logResult.isEmpty { Text(logResult) }
+            if let logResult { CommonDemoResultRow(result: logResult) }
         }
+    }
+
+    private func recordMessage() {
+        switch logLevel {
+        case "info": Log.info(message)
+        case "error": Log.error(message)
+        case "debug": Log.debug(message)
+        default: Log.custom(category: category, level: customLevels[customLevel] ?? .default, message)
+        }
+        logResult = DemoResult("\(logLevel) 호출", message)
     }
 }
 
@@ -137,19 +160,19 @@ struct EventDemoView: View {
 private final class DemoStream: ObservableObject, CancellableBag {
     var cancellables = Set<AnyCancellable>()
     private(set) var subject = PassthroughSubject<String, Never>()
-    @Published private(set) var last = "구독 대기"
+    @Published private(set) var last = DemoResult(nil, "구독 대기")
     @Published private(set) var isSubscribed = false
 
     func subscribe() {
         cancellables.removeAll()
         subject = PassthroughSubject()
         isSubscribed = true
-        Just("구독 시작").sink(with: self) { $0.last = $1 }.store(in: &cancellables)
+        Just("구독 시작").sink(with: self) { $0.last = DemoResult(nil, $1) }.store(in: &cancellables)
         subject.main.sink(with: self) { owner, _ in
-            owner.last = "발행 완료"
+            owner.last = DemoResult(nil, "발행 완료")
             owner.isSubscribed = false
         } receiveValue: { owner, value in
-            owner.last = "수신 · \(value)"
+            owner.last = DemoResult("수신", value)
         }
         .store(in: &cancellables)
     }
@@ -157,6 +180,6 @@ private final class DemoStream: ObservableObject, CancellableBag {
     func stop() {
         cancellables.removeAll()
         isSubscribed = false
-        last = "구독 취소"
+        last = DemoResult(nil, "구독 취소")
     }
 }

@@ -10,6 +10,7 @@ enum DemoMetrics {
 
 /// 데모 목록과 상세 카드의 여백, 배경과 iPad 콘텐츠 너비를 통일한다.
 struct CommonDemoPage<Content: View>: View {
+    @FocusedValue(\.commonTextFieldDismissKeyboard) private var dismissKeyboard
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -21,6 +22,9 @@ struct CommonDemoPage<Content: View>: View {
             .contentMaxWidth()
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let dismissKeyboard { CommonDemoActionBar(title: "닫기", action: dismissKeyboard) }
+        }
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -29,11 +33,13 @@ struct CommonDemoPage<Content: View>: View {
 struct CommonDemoCard<Content: View>: View {
     @ScaledMetric(relativeTo: .body) private var cornerRadius = DemoMetrics.cornerRadius
     private let title: String?
+    private let runButton: CommonDemoRunButton?
     private let footer: String?
     private let content: Content
 
-    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+    init(_ title: String? = nil, footer: String? = nil, runButton: CommonDemoRunButton? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
+        self.runButton = runButton
         self.footer = footer
         self.content = content()
     }
@@ -41,9 +47,15 @@ struct CommonDemoCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let title {
-                Text(title)
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
+                HStack {
+                    Text(title)
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    if let runButton {
+                        Spacer()
+                        runButton
+                    }
+                }
             }
 
             content
@@ -57,6 +69,23 @@ struct CommonDemoCard<Content: View>: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+/// 섹션의 단일 실행 동작을 재생 아이콘으로 표시한다.
+struct CommonDemoRunButton: View {
+    let title: String
+    var isDisabled = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: "play.fill")
+                .labelStyle(.iconOnly)
+        }
+        .disabled(isDisabled)
+        .demoGlassAction()
+        .fixedSize()
     }
 }
 
@@ -218,16 +247,12 @@ struct DemoGlassCapsule: ViewModifier {
 /// 스크롤 위치와 키보드 높이에 맞춰 화면 하단에 주요 실행 버튼을 유지한다.
 struct CommonDemoActionBar: View {
     let title: String
-    var dismissKeyboard: (() -> Void)? = nil
     /// 버튼이 본문 카드의 오른쪽 끝에 맞도록 본문과 같은 최대 너비를 전달한다.
     var maxWidth = DemoMetrics.contentMaxWidth
     let action: () -> Void
 
     var body: some View {
         CommonDemoActions {
-            if let dismissKeyboard {
-                Button("닫기", action: dismissKeyboard)
-            }
             Button(title, action: action)
         }
         .padding(.horizontal, 16)
@@ -235,7 +260,37 @@ struct CommonDemoActionBar: View {
     }
 }
 
+/// 옵션 사이드바의 제목과 닫기 동작을 표시한다.
+struct CommonDemoSidebarHeader: View {
+    let title: String
+    let dismiss: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Button("완료", action: dismiss)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
 extension View {
+    /// 화면 오른쪽 상단에 사이드바 방향을 나타내는 버튼을 배치한다.
+    func demoSidebarButton(_ title: String, edge: HorizontalEdge = .trailing, action: @escaping () -> Void) -> some View {
+        toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: action) {
+                    Label(title, systemImage: edge == .leading ? "sidebar.left" : "sidebar.right")
+                        .labelStyle(.iconOnly)
+                }
+            }
+        }
+    }
+
     /// 현재 글자 크기에 맞춰 분할 컨트롤 또는 메뉴를 사용한다.
     func demoPickerStyle() -> some View {
         modifier(DemoPickerStyle())
@@ -258,5 +313,95 @@ extension View {
             }
         }
         .accessibilityAction(named: Text(title)) { AppUtil.clipboard = value }
+    }
+}
+
+/// 현재 상세 화면의 Swift 사용 예시를 선택 가능한 코드로 표시한다.
+struct CommonDemoCodeCard: View {
+    let code: String
+
+    var body: some View {
+        CommonDemoCard("예시 코드") {
+            Text(verbatim: code)
+                .font(.system(.footnote, design: .monospaced))
+                .textSelection(.enabled)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(uiColor: .tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+}
+
+/// 표시와 복사에 사용할 항목명과 원본 결과를 보관한다.
+struct DemoResult {
+    let label: String?
+    let value: String
+
+    init(_ label: String?, _ value: String) {
+        self.label = label
+        self.value = value
+    }
+
+    var description: String {
+        label.map { "\($0): \(value)" } ?? value
+    }
+}
+
+/// 한 줄의 실제 너비를 측정해 긴 값은 항목명 아래에 배치한다.
+struct CommonDemoResultRow: View {
+    let result: DemoResult
+    @State private var fitsInline = true
+
+    var body: some View {
+        Group {
+            if let label = result.label {
+                let title = Text(verbatim: label + ":").font(.body.weight(.semibold))
+                let inline = title + Text(" ") + value
+
+                Group {
+                    if fitsInline && !result.value.contains(where: \.isNewline) {
+                        inline
+                    } else {
+                        VStack(alignment: .leading, spacing: 2) {
+                            title
+                            value
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    GeometryReader { available in
+                        inline.fixedSize()
+                            .background {
+                                GeometryReader { ideal in
+                                    Color.clear.preference(
+                                        key: InlineFitKey.self,
+                                        value: ideal.size.width <= available.size.width
+                                    )
+                                }
+                            }
+                            .hidden()
+                    }
+                }
+                .onPreferenceChange(InlineFitKey.self) { fitsInline = $0 }
+            } else {
+                value
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var value: Text {
+        Text(verbatim: result.value.isEmpty ? "빈 문자열" : result.value)
+            .font(.system(.body, design: .monospaced))
+    }
+
+    private enum InlineFitKey: PreferenceKey {
+        static let defaultValue = true
+
+        static func reduce(value: inout Bool, nextValue: () -> Bool) {
+            value = value && nextValue()
+        }
     }
 }

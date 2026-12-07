@@ -26,7 +26,7 @@ struct PaletteDemoView: View {
                     pastel: (.premiumPastel, "구독 혜택 카드와 유료 기능 안내의 배경에 사용합니다."))
                 row(.warningBackground, title: "주의", usage: "진행하기 전에 확인이 필요한 상태의 배경에 사용합니다.",
                     pastel: (.warningPastel, "주의 문구가 포함된 안내 영역의 배경에 사용합니다."))
-                row(.onHighlight, title: "강조 배경 글자", usage: "주황·시안·보라·노랑 강조 배경과 파스텔 배경의 글자와 아이콘에 사용합니다.")
+                row(.onHighlight, title: "강조 배경 글자", usage: "시안·보라·노랑 강조 배경과 연한 배경의 글자와 아이콘에 사용합니다.")
                 row(.positiveAccent, title: "완료 강조", usage: "저장·처리 완료를 알리는 체크 아이콘과 상태 표시에 사용합니다.")
                 row(.positiveBackground, title: "완료 배경", usage: "저장·처리 완료 토스트의 배경에 검정 글자와 함께 사용합니다.")
                 row(.negativeAccent, title: "오류 강조", usage: "입력 오류 아이콘과 실패 상태의 테두리에 사용합니다.")
@@ -39,6 +39,11 @@ struct PaletteDemoView: View {
                 row(.surface, title: "카드 배경", usage: "화면 배경 위에 놓이는 카드와 시트에 사용합니다.")
                 row(.border, title: "경계선", usage: "카드 외곽과 입력 영역의 테두리에 사용합니다.")
             }
+            CommonDemoCodeCard(code: #"""
+                let role = SoyBeanColor.primaryAction
+                let color = role.color(for: .light)
+                let hex = role.hex(for: .dark)
+                """#)
         }
         .navigationTitle("공용 색상표")
     }
@@ -93,19 +98,42 @@ struct SwiftUIStyleDemoView: View {
         CommonDemoPage {
             CommonDemoListCard {
                 CommonDemoLink("HEX 색상", symbol: "number") {
-                    CommonDemoPage { HexColorSection() }.navigationTitle("HEX 색상")
+                    CommonDemoPage {
+                        HexColorSection()
+                        CommonDemoCodeCard(code: #"let color = Color(hex: hex, alpha: alpha)"#)
+                    }
+                    .navigationTitle("HEX 색상")
                 }
                 CommonDemoLink("RGB 색상", symbol: "slider.horizontal.3") {
-                    CommonDemoPage { RGBColorSection() }.navigationTitle("RGB 색상")
+                    CommonDemoPage {
+                        RGBColorSection()
+                        CommonDemoCodeCard(code: #"let color = Color(red: red, green: green, blue: blue, alpha: 1)"#)
+                    }
+                    .navigationTitle("RGB 색상")
                 }
                 CommonDemoLink("텍스트 스타일", symbol: "textformat") {
-                    CommonDemoPage { TextStyleSection() }.navigationTitle("텍스트 스타일")
+                    CommonDemoPage {
+                        TextStyleSection()
+                        CommonDemoCodeCard(code: #"""
+                            Text(text).textStyle(fontType: fontType, fontSize: fontSize,
+                                                 color: color, alignment: alignment)
+                            """#)
+                    }
+                    .navigationTitle("텍스트 스타일")
                 }
                 CommonDemoLink("숫자 애니메이션", symbol: "plus.forwardslash.minus") {
-                    CommonDemoPage { NumberAnimationSection() }.navigationTitle("숫자 애니메이션")
+                    CommonDemoPage {
+                        NumberAnimationSection()
+                        CommonDemoCodeCard(code: #"NumberAnimationTextView(font: .custom(.IBMPlexBold, size: 32), number: number)"#)
+                    }
+                    .navigationTitle("숫자 애니메이션")
                 }
                 CommonDemoLink("안쪽 여백", symbol: "rectangle.dashed") {
-                    CommonDemoPage { EdgeInsetsSection() }.navigationTitle("안쪽 여백")
+                    CommonDemoPage {
+                        EdgeInsetsSection()
+                        CommonDemoCodeCard(code: #"content.padding(EdgeInsets(horizontal: value, vertical: value / 2))"#)
+                    }
+                    .navigationTitle("안쪽 여백")
                 }
             }
         }
@@ -128,7 +156,7 @@ private struct HexColorSection: View {
 
     var body: some View {
         CommonDemoCard("HEX 색상", footer: "Color는 3·6자리, UIColor는 6자리 HEX 값을 지원합니다.") {
-            CommonDemoTextField("HEX", text: $hex)
+            CommonTextField("HEX", text: $hex)
                 .textInputAutocapitalization(.characters)
                 .disableAutocorrection(true)
 
@@ -259,7 +287,7 @@ private struct TextStyleSection: View {
         }
 
         CommonDemoCard("텍스트 설정", footer: "멀티라인 정렬은 문구가 두 줄 이상일 때 차이가 드러난다.") {
-            CommonDemoTextField("문구", text: $text)
+            CommonTextField("문구", text: $text)
 
             HStack {
                 Text("서체")

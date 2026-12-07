@@ -11,7 +11,8 @@ struct SidebarDemoView: View {
         CommonDemoPage {
             CommonDemoCard(
                 "사이드바 옵션",
-                footer: "닫힌 상태에서는 사이드바가 붙은 가장자리 24pt에서 시작한 스와이프만 사이드바를 엽니다."
+                footer: "닫힌 상태에서는 사이드바가 붙은 가장자리 24pt에서 시작한 스와이프만 사이드바를 엽니다.",
+                runButton: .init(title: "사이드바 화면 열기") { showsSidebarScreen = true }
             ) {
                 Picker("가장자리", selection: $edge) {
                     Text("왼쪽").tag(HorizontalEdge.leading)
@@ -21,13 +22,11 @@ struct SidebarDemoView: View {
 
                 Toggle("화면 스와이프로 여닫기", isOn: $allowsContentDrag)
 
-                Button {
-                    showsSidebarScreen = true
-                } label: {
-                    Label("사이드바 화면 열기", systemImage: edge == .leading ? "sidebar.left" : "sidebar.right")
-                }
-                .demoGlassAction()
             }
+            CommonDemoCodeCard(code: #"""
+                content.sidebar(isPresented: $isPresented, edge: edge,
+                                allowsContentDrag: allowsContentDrag) { sidebarContent }
+                """#)
         }
         .navigationTitle("사이드바")
         .fullScreenCover(isPresented: $showsSidebarScreen) {
@@ -66,15 +65,9 @@ private struct SidebarDemoScreen: View {
                 }
             }
             .navigationTitle("사이드바 화면")
+            .demoSidebarButton("사이드바", edge: edge) { isPresented.toggle() }
             .toolbar {
-                ToolbarItem(placement: edge == .leading ? .navigationBarLeading : .navigationBarTrailing) {
-                    Button {
-                        isPresented.toggle()
-                    } label: {
-                        Label("사이드바", systemImage: edge == .leading ? "sidebar.left" : "sidebar.right")
-                    }
-                }
-                ToolbarItem(placement: edge == .leading ? .navigationBarTrailing : .navigationBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("닫기") { dismiss() }
                 }
             }

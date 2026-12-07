@@ -75,7 +75,10 @@ final class UIKitLayoutDemoViewController: UIKitDemoScrollViewController {
             makeConstraintSection(),
             makeViewExtensionSection(),
             makeStackSection(),
-            makeAttributedTextSection()
+            makeAttributedTextSection(),
+            UIKitDemo.makeCodeSection(#"""
+                view.snp.makeConstraints { $0.centerX.equalToSuperview() }
+                """#)
         )
         makeCornerConstraints()
         updateViewStatus()
@@ -143,7 +146,7 @@ final class UIKitLayoutDemoViewController: UIKitDemoScrollViewController {
         let activeCount = constraints.filter(\.isActive).count
 
         // 준비한 제약은 `snp`가 추적하지 않으므로 활성화하지 않고 버린다.
-        applyConstraintChange("prepare: \(constraints.count)개 생성 · 활성 \(activeCount)개, 화면 변화 없음")
+        applyConstraintChange("prepare: \(constraints.count)개 생성, 활성 \(activeCount)개, 화면 변화 없음")
     }
 
     private func updateCornerConstraints() {
@@ -161,7 +164,7 @@ final class UIKitLayoutDemoViewController: UIKitDemoScrollViewController {
             boxInset = inset
             applyConstraintChange("update: 상수 \(constraints.count)개 변경 (여백 \(Int(inset)))")
         case .center:
-            applyConstraintChange("update: 중앙 배치와 정의가 달라 대응 제약 없음 · 빈 배열 반환, 변경 없음")
+            applyConstraintChange("update: 중앙 배치와 정의가 달라 대응 제약 없음, 빈 배열 반환, 변경 없음")
         }
     }
 
@@ -176,7 +179,7 @@ final class UIKitLayoutDemoViewController: UIKitDemoScrollViewController {
         constraintBox.snp.removeConstraints()
 
         boxLayout = nil
-        applyConstraintChange("remove: 설치한 제약을 모두 해제 · 위치와 크기 제약 없음")
+        applyConstraintChange("remove: 설치한 제약을 모두 해제, 위치와 크기 제약 없음")
     }
 
     private func configureCorner(_ make: SoyConstraintMaker, inset: CGFloat) {
@@ -303,10 +306,13 @@ final class UIKitLayoutDemoViewController: UIKitDemoScrollViewController {
         let hex = decoratedView.borderColor?.toHexString() ?? "없음"
 
         viewStatusLabel.text = """
-        isHidden \(decoratedView.isHidden) · alpha \(decoratedView.alpha)
-        borderWidth \(Int(decoratedView.borderWidth)) · cornerRadius \(Int(decoratedView.cornerRadius))
-        borderColor \(hex)
-        레이어 존재 \(hasLayer) · 화면 좌표 원점 (\(Int(origin.x)), \(Int(origin.y)))
+        isHidden: \(decoratedView.isHidden)
+        alpha: \(decoratedView.alpha)
+        borderWidth: \(Int(decoratedView.borderWidth))
+        cornerRadius: \(Int(decoratedView.cornerRadius))
+        borderColor: \(hex)
+        레이어 존재: \(hasLayer)
+        화면 좌표 원점: (\(Int(origin.x)),: \(Int(origin.y)))
         """
     }
 

@@ -64,19 +64,13 @@ struct UIDemoView: View {
     }
 }
 
-/// 제목과 값을 한 줄에 표시한다.
+/// 설정값과 상태를 항목명과 함께 가용 너비에 맞춰 표시한다.
 struct LabeledValueRow: View {
     let title: String
     let value: String
 
     var body: some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(value)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.trailing)
-        }
+        CommonDemoResultRow(result: DemoResult(title, value))
     }
 }
 
