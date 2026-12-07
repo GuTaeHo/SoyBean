@@ -266,6 +266,8 @@ let toast = window.sbShowToast(message: "저장되었습니다.", motion: .dropF
 
 반환된 `ToastView`는 `removeFromSuperview()`로 바로 닫을 수 있습니다. 일반 유형에서는 `textColor`로 글자와 닫기 아이콘 색상을 지정할 수 있습니다.
 
+iOS에서는 `import SoyBeanUI` 또는 `import SoyBean` 후 `CommonTextField("이름", text: $name)`으로 데모 앱과 같은 SwiftUI 입력란을 사용할 수 있습니다. 폼에서는 `kind`로 일반·비밀번호·여러 줄 입력을 선택하고, `field`와 `focus`로 포커스를 연결하며, `isInvalid`로 검증 실패를 표시합니다.
+
 SwiftUI의 `CommonGlassButton`은 기본형과 작은 링크형(`.compactLink`)을 제공하며 두 형태 모두 로딩(`isLoading`)과 비활성화(`.disabled(_:)`)를 지원합니다. iOS에서는 화면에 `.keyboardDismissButton(isPresented:dismiss:)`을 적용해 키보드 오른쪽 위에 닫기 버튼을 표시할 수 있습니다. [버튼 사용 예제](Documentation/SoyBeanUI.md#글래스-버튼과-키보드-닫기)
 
 iOS에서는 `.sidebar(isPresented:)`로 화면 뒤에 사이드바를 두고 화면을 밀어 드러낼 수 있습니다. 가장자리 스와이프, 탭으로 닫기, 스와이프 제외 영역을 지원합니다. [사이드바 사용 예제](Documentation/SoyBeanUI.md#사이드바)
