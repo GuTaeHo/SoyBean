@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6CF4158909114F5BBD19E049 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C99616AE38C24F038A4266CA /* Assets.xcassets */; };
 		1C4D0FFC36EC520AC412A7B0 /* SoyBean in Frameworks */ = {isa = PBXBuildFile; productRef = 034148787F6794DE84FD07CD /* SoyBean */; };
 		82BDC44818E56FFD39A02DDA /* SoyBeanDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */; };
 		CA97419BBD044DC298CACD21 /* CommonDemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */; };
@@ -35,6 +36,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C99616AE38C24F038A4266CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SoyBeanDemoApp.swift; sourceTree = "<group>"; };
 		EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommonDemoPage.swift; sourceTree = "<group>"; };
 		1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommonDemoTextField.swift; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				C5134A14AA78D290B19F16C9 /* SoyBeanDemoApp.swift */,
+				C99616AE38C24F038A4266CA /* Assets.xcassets */,
 				EEA7CF15D4904D74B349BA3D /* CommonDemoPage.swift */,
 				1421E6ED85534DB8880CEFB3 /* CommonDemoTextField.swift */,
 				A6B1DDD4AC944012E422208D /* UIKitAnchorDemoViewController.swift */,
@@ -180,6 +183,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A7320437B03CE3D85111433A /* NibDemoTableHeaderView.xib in Resources */,
+				6CF4158909114F5BBD19E049 /* Assets.xcassets in Resources */,
 				84E3BEF6BD34C2933BD44EA3 /* NibDemoTableCell.xib in Resources */,
 				C64A49D8D02B115FA1CA6D6A /* NibDemoCollectionHeaderView.xib in Resources */,
 				9A47DEEA1E06342660655669 /* NibDemoCollectionCell.xib in Resources */,
