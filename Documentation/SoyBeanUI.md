@@ -14,7 +14,7 @@
 | `NumberAnimationTextView` | 숫자 변경 애니메이션을 제공하며 구버전 OS에서는 일반 텍스트로 표시합니다. | 전체 |
 | `View.shake(amount:)` | 값이 애니메이션되는 동안 뷰를 좌우로 흔듭니다. | 전체 |
 | `View.textStyle(...)` | 패키지 폰트, 크기, 색상 및 정렬을 한 번에 적용합니다. | 전체 |
-| `View.indicator(isLoading:...)` | 로딩 중 내용을 흐리게 하고 입력을 막으며 선택적으로 원형 진행 상태를 표시합니다. | 전체 |
+| `View.indicator(isLoading:...)` | 로딩 중 입력을 막고 기본 원형, 흐림만, 상단 진행선, 스켈레톤, 중앙 캡슐 중 선택한 유형을 표시합니다. | 전체 |
 | `ValidationFeedback` | 검증 실패 입력 항목의 흔들림 횟수와 스크롤 대상을 관리합니다. | 전체 |
 | `View.validationFieldID(_:)` | 입력 항목에 검증용 스크롤 식별자를 지정합니다. | 전체 |
 | `View.scrollsToValidationField(_:proxy:)` | 실패한 입력 항목으로 스크롤하고 대상을 초기화합니다. | 전체 |
