@@ -40,7 +40,7 @@ private struct ShakeSection: View {
     @State private var shakeAmount = 0.0
 
     var body: some View {
-        CommonDemoCard("shake(amount:)", footer: "값이 0과 목표값 사이를 오갈 때 정수 구간마다 한 번씩 좌우로 흔들린다.") {
+        CommonDemoCard("shake(amount:)", footer: "누를 때마다 같은 방향으로 시작해 좌우로 세 번 흔들립니다.") {
             Text("흔들리는 대상")
                 .padding(.vertical, 8)
                 .padding(.horizontal, 16)
