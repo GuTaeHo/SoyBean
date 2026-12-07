@@ -90,9 +90,10 @@ private struct LoadingOverlay: View {
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     private static let period = 1.2
+    private static let progressBarHeight: CGFloat = 6
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reducesMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: style == .topBar ? nil : 1.0 / 30, paused: reducesMotion)) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
             let phase = reducesMotion ? 0.5 : time.truncatingRemainder(dividingBy: Self.period) / Self.period
             switch style {
@@ -107,7 +108,7 @@ private struct LoadingOverlay: View {
                             .frame(width: width / 3)
                             .offset(x: width * (4 * phase - 1) / 3)
                     }
-                    .frame(height: 3)
+                    .frame(height: Self.progressBarHeight)
                     .clipShape(Capsule())
                 }
             case .skeleton:

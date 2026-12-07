@@ -91,6 +91,10 @@ private struct IndicatorSection: View {
 
     var body: some View {
         CommonDemoCard("indicator", footer: "blurOnly는 진행 표시 없이 흐림과 입력 차단만 적용한다.") {
+            Text("로딩 표시 영역")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
             VStack(spacing: 8) {
                 Text("탭 \(tapCount)회")
                 Button("로딩 중에는 누를 수 없음") { tapCount += 1 }
@@ -103,6 +107,12 @@ private struct IndicatorSection: View {
                 tintColor: tintColor,
                 indicatorType: indicatorType
             )
+            .overlay {
+                Rectangle()
+                    .strokeBorder(.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
 
             Button("2초 동안 로딩") {
                 Task { await loadBriefly() }
