@@ -111,10 +111,13 @@ private struct IndicatorSection: View {
             .demoGlassAction()
 
             Picker("유형", selection: $indicatorType) {
-                Text("roundLoading").tag(ViewIndicatorType.roundLoading)
-                Text("blurOnly").tag(ViewIndicatorType.blurOnly)
+                Text("기본 원형").tag(ViewIndicatorType.roundLoading)
+                Text("흐림만").tag(ViewIndicatorType.blurOnly)
+                Text("상단 진행선").tag(ViewIndicatorType.topBar)
+                Text("스켈레톤").tag(ViewIndicatorType.skeleton)
+                Text("중앙 캡슐").tag(ViewIndicatorType.fadingDotsCapSule)
             }
-            .demoPickerStyle()
+            .pickerStyle(.menu)
 
             ColorPicker("배경색", selection: $backgroundColor)
             ColorPicker("틴트색", selection: $tintColor)
