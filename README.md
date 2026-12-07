@@ -274,7 +274,7 @@ UIKit의 `UITextField` 키보드 툴바는 배경이 투명합니다. iOS 26 이
 
 SwiftUI의 `.shake(amount:)`는 0과 지정한 진폭을 번갈아 적용하면 매번 같은 방향과 세기로 세 번 흔들립니다.
 
-로딩 표시는 `.indicator(isLoading: true, indicatorType: .topBar)`처럼 선택합니다. `.topBar`는 콘텐츠 상단에 높이 6pt의 이동하는 진행선을, `.skeleton`은 콘텐츠 자리에 맥동하는 자리표시자를, `.fadingDotsCapSule`은 중앙에 세 점과 ‘로딩 중’ 문구를 표시합니다. 전환 시 진행선은 위에서 내려오고, 스켈레톤은 콘텐츠와 교차 페이드되며, 중앙 캡슐은 살짝 커지며 나타납니다. 데모의 점선 테두리는 로딩 효과가 적용되는 콘텐츠 영역을 표시합니다.
+로딩 표시는 `.indicator(isLoading: true, indicatorType: .topBar)`처럼 선택합니다. 로딩 배경과 표시색은 라이트·다크 모드에 맞춰 자동으로 변경됩니다. 기존 호출에서 `backgroundColor:`와 `tintColor:` 인자를 사용했다면 두 인자를 제거합니다. `.topBar`는 콘텐츠 상단에 높이 6pt의 이동하는 진행선을, `.skeleton`은 콘텐츠 자리에 맥동하는 자리표시자를, `.fadingDotsCapSule`은 중앙에 세 점과 ‘로딩 중’ 문구를 표시합니다. 상단 진행선과 중앙 캡슐은 흐려진 콘텐츠 위에 선명하게 표시됩니다. 전환 시 진행선은 위에서 내려오고, 스켈레톤은 콘텐츠의 실제 배치에 맞춰 표시되며, 중앙 캡슐은 살짝 커지며 나타납니다. 데모의 점선 안에서 읽기 목록 카드의 요약을 펼치거나 문서를 저장한 뒤 로딩 효과를 비교할 수 있습니다. 스켈레톤은 텍스트의 줄바꿈과 이미지 크기를 유지합니다. 내부 구조를 제공하지 않는 뷰는 원래 영역에 흐린 윤곽으로 표시합니다.
 
 SwiftUI 로딩·키보드 대응·검증 피드백과 iOS 공유 화면·캘린더 내보내기는 [SoyBeanUI 전체 기능](Documentation/SoyBeanUI.md), multipart 본문과 알림 첨부 다운로드는 [SoyBeanUtil 전체 기능](Documentation/SoyBeanUtil.md)에서 예제를 확인할 수 있습니다.
 
