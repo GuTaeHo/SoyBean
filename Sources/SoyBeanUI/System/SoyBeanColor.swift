@@ -34,7 +34,7 @@ public enum SoyBeanColor: String, CaseIterable, Sendable {
     case warningBackground
     /// `warningBackground`와 짝을 이루며 주의 문구가 포함된 안내 영역의 배경에 사용합니다.
     case warningPastel
-    /// 주황·시안·보라·노랑 강조 배경과 파스텔 배경의 글자와 아이콘에 사용합니다.
+    /// 시안·보라·노랑 강조 배경과 연한 배경의 글자와 아이콘에 사용합니다.
     case onHighlight
     /// 저장·처리 완료를 알리는 체크 아이콘과 상태 표시에 사용합니다.
     case positiveAccent
@@ -58,11 +58,9 @@ public enum SoyBeanColor: String, CaseIterable, Sendable {
     /// 지정한 화면 모드의 불투명 sRGB 색상값을 `#RRGGBB` 형식으로 반환합니다.
     public func hex(for colorScheme: ColorScheme) -> String {
         switch self {
-        case .primaryAction: return colorScheme == .dark ? "#C49364" : "#8B5B34"
-        case .primaryActionPastel: return "#E4D2BF"
-        case .onPrimaryAction: return colorScheme == .dark ? "#1F1C18" : "#FFFCF6"
-        case .selectedControl: return "#F37B32"
-        case .selectedControlPastel: return "#F5CBAE"
+        case .primaryAction, .selectedControl: return colorScheme == .dark ? "#E0E0E0" : "#212121"
+        case .primaryActionPastel, .selectedControlPastel: return "#E6E6E6"
+        case .onPrimaryAction: return colorScheme == .dark ? "#212121" : "#FFFFFF"
         case .link: return colorScheme == .dark ? "#609CFF" : "#006CE2"
         case .linkPastel: return "#BCD6F5"
         case .highlightBackground: return "#01CAFF"
